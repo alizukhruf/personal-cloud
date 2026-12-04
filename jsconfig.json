@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "baseUrl": "."
+  },
+  "include": [
+    "server/**/*.js",
+    "controller/**/*.js",
+    "electron/**/*.js",
+    "manager-desktop/**/*.js",
+    "web/src/**/*.js",
+    "web/src/**/*.jsx",
+    "scripts/**/*.mjs"
+  ],
+  "exclude": ["node_modules", "release", "data", "web/dist", "logo-animation"]
+}

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Night sky over snowy mountains and a still lake">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#03071a"/>
+      <stop offset="0.32" stop-color="#071433"/>
+      <stop offset="0.55" stop-color="#122a63"/>
+      <stop offset="0.74" stop-color="#3a4c98"/>
+      <stop offset="0.88" stop-color="#8d6b9f"/>
+      <stop offset="1" stop-color="#e9a286"/>
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a72"/>
+      <stop offset="1" stop-color="#101a3c"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2752"/>
+      <stop offset="1" stop-color="#070d24"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1533"/>
+      <stop offset="1" stop-color="#040817"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef6ff"/>
+      <stop offset="0.55" stop-color="#b9d4f4"/>
+      <stop offset="1" stop-color="#6788b8" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1b3e"/>
+      <stop offset="0.22" stop-color="#0a1430"/>
+      <stop offset="0.62" stop-color="#060c20"/>
+      <stop offset="1" stop-color="#03060f"/>
+    </linearGradient>
+    <radialGradient id="sunset" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb894" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#f08f8a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f08f8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="milky" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#cfe0ff" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#9db9ff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#9db9ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPeak" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#c9e0ff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#c9e0ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="softer" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="42"/>
+    </filter>
+    <filter id="starGlow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="900" fill="url(#sky)"/>
+
+  <g transform="rotate(-16 760 300)" filter="url(#softer)" opacity="0.9">
+    <ellipse cx="760" cy="270" rx="360" ry="96" fill="url(#milky)"/>
+    <ellipse cx="700" cy="300" rx="190" ry="54" fill="url(#milky)"/>
+    <ellipse cx="640" cy="240" rx="150" ry="42" fill="url(#milky)"/>
+  </g>
+
+  <ellipse cx="1560" cy="520" rx="520" ry="190" fill="url(#sunset)" filter="url(#soft)"/>
+  <ellipse cx="1780" cy="540" rx="280" ry="110" fill="url(#sunset)" opacity="0.7" filter="url(#softer)"/>
+  <!-- Stars -->
+  <g fill="#e6f0ff">
+    <g opacity="0.95">
+      <circle cx="120" cy="90" r="1.7"/><circle cx="260" cy="52" r="1.2"/><circle cx="342" cy="140" r="1.8"/>
+      <circle cx="470" cy="72" r="1.1"/><circle cx="612" cy="118" r="1.9"/><circle cx="742" cy="56" r="1.3"/>
+      <circle cx="880" cy="132" r="1.5"/><circle cx="1010" cy="64" r="1.2"/><circle cx="1148" cy="108" r="2"/>
+      <circle cx="1290" cy="54" r="1.4"/><circle cx="1420" cy="126" r="1.1"/><circle cx="1560" cy="70" r="1.8"/>
+      <circle cx="1690" cy="140" r="1.3"/><circle cx="1812" cy="86" r="1.6"/><circle cx="60" cy="210" r="1.4"/>
+      <circle cx="196" cy="256" r="1.1"/><circle cx="330" cy="212" r="1.9"/><circle cx="468" cy="284" r="1.2"/>
+      <circle cx="596" cy="222" r="1.5"/><circle cx="716" cy="302" r="1.1"/><circle cx="852" cy="238" r="1.7"/>
+      <circle cx="986" cy="300" r="1.2"/><circle cx="1116" cy="232" r="1.9"/><circle cx="1254" cy="312" r="1.3"/>
+      <circle cx="1392" cy="244" r="1.5"/><circle cx="1530" cy="300" r="1.1"/><circle cx="1668" cy="236" r="1.8"/>
+      <circle cx="1800" cy="316" r="1.3"/><circle cx="100" cy="368" r="1.2"/><circle cx="238" cy="420" r="1.6"/>
+      <circle cx="382" cy="360" r="1.1"/><circle cx="520" cy="430" r="1.4"/><circle cx="662" cy="372" r="1.2"/>
+      <circle cx="808" cy="438" r="1.8"/><circle cx="952" cy="376" r="1.1"/><circle cx="1096" cy="430" r="1.5"/>
+      <circle cx="1238" cy="368" r="1.2"/><circle cx="1384" cy="438" r="1.9"/><circle cx="1526" cy="380" r="1.1"/>
+      <circle cx="1662" cy="442" r="1.4"/><circle cx="1796" cy="382" r="1.2"/><circle cx="40" cy="466" r="1.1"/>
+    </g>
+    <g opacity="0.6">
+      <circle cx="172" cy="34" r="0.9"/><circle cx="410" cy="24" r="0.8"/><circle cx="534" cy="164" r="0.9"/>
+      <circle cx="666" cy="26" r="0.8"/><circle cx="806" cy="190" r="0.9"/><circle cx="940" cy="22" r="0.8"/>
+      <circle cx="1074" cy="176" r="0.9"/><circle cx="1206" cy="30" r="0.8"/><circle cx="1348" cy="182" r="0.9"/>
+      <circle cx="1482" cy="26" r="0.8"/><circle cx="1612" cy="196" r="0.9"/><circle cx="1744" cy="34" r="0.8"/>
+      <circle cx="86" cy="146" r="0.8"/><circle cx="300" cy="330" r="0.9"/><circle cx="444" cy="200" r="0.8"/>
+      <circle cx="580" cy="344" r="0.9"/><circle cx="722" cy="212" r="0.8"/><circle cx="864" cy="352" r="0.9"/>
+      <circle cx="1002" cy="214" r="0.8"/><circle cx="1142" cy="356" r="0.9"/><circle cx="1280" cy="218" r="0.8"/>
+      <circle cx="1418" cy="360" r="0.9"/><circle cx="1556" cy="222" r="0.8"/><circle cx="1694" cy="364" r="0.9"/>
+      <circle cx="1830" cy="228" r="0.8"/>
+    </g>
+  </g>
+  <g fill="#ffffff" filter="url(#starGlow)" opacity="0.9">
+    <circle cx="612" cy="118" r="2.4"/><circle cx="1148" cy="108" r="2.6"/><circle cx="330" cy="212" r="2.3"/>
+    <circle cx="1116" cy="232" r="2.4"/><circle cx="1668" cy="236" r="2.2"/><circle cx="1384" cy="438" r="2.3"/>
+  </g>
+  <!-- Far ridge -->
+  <path d="M0 520 L90 470 L150 486 L232 442 L300 470 L380 430 L452 468 L520 452 L600 486 L680 458 L760 492 L840 470 L920 500 L1010 480 L1100 508 L1180 488 L1270 512 L1360 492 L1450 516 L1540 496 L1640 520 L1730 500 L1820 522 L1920 502 L1920 620 L0 620 Z" fill="url(#hillFar)" opacity="0.85"/>
+
+  <!-- Mountain range with snow -->
+  <path d="M0 560 L120 512 L210 534 L300 480 L392 520 L470 470 L560 512 L650 486 L760 440 L840 486 L930 462 L1040 508 L1140 470 L1240 512 L1330 486 L1430 520 L1520 496 L1620 528 L1720 502 L1820 532 L1920 512 L1920 660 L0 660 Z" fill="url(#hillMid)"/>
+  <path d="M760 440 L700 520 L730 506 L760 528 L790 500 L826 520 L840 486 Z" fill="url(#snow)" opacity="0.75"/>
+  <path d="M470 470 L420 530 L452 516 L478 536 L508 508 L540 526 L560 512 Z" fill="url(#snow)" opacity="0.7"/>
+  <path d="M1430 520 L1380 566 L1412 552 L1440 572 L1470 548 L1500 566 L1520 496 Z" fill="url(#snow)" opacity="0.58"/>
+  <ellipse cx="800" cy="470" rx="140" ry="42" fill="url(#glowPeak)" opacity="0.4"/>
+
+  <!-- Main peak right of centre -->
+  <path d="M1180 640 L1330 420 L1390 470 L1470 368 L1540 436 L1596 396 L1680 476 L1760 430 L1920 640 Z" fill="url(#hillNear)"/>
+  <path d="M1330 420 L1290 486 L1322 468 L1350 492 L1380 462 L1390 470 Z" fill="url(#snow)" opacity="0.95"/>
+  <path d="M1470 368 L1408 470 L1440 448 L1468 480 L1498 446 L1530 470 L1540 436 Z" fill="url(#snow)"/>
+  <path d="M1540 436 L1508 500 L1536 484 L1560 508 L1582 482 L1596 494 L1596 396 Z" fill="url(#snow)" opacity="0.9"/>
+  <path d="M1680 476 L1636 534 L1662 520 L1688 542 L1714 518 L1740 536 L1760 430 Z" fill="url(#snow)" opacity="0.7"/>
+  <path d="M1760 430 L1736 570 L1780 546 L1818 586 L1856 552 L1900 600 L1920 640 Z" fill="url(#snow)" opacity="0.28"/>
+  <ellipse cx="1520" cy="420" rx="180" ry="60" fill="url(#glowPeak)" opacity="0.35"/>
+
+  <!-- Left ridge + trees -->
+  <path d="M0 640 L120 592 L230 620 L340 584 L450 618 L560 588 L640 620 L720 600 L820 636 L900 612 L980 648 L1040 630 L1100 660 L0 660 Z" fill="#0a132c"/>
+  <g fill="#050b1c">
+    <path d="M60 640 L60 520 L78 560 L70 552 L92 600 L82 592 L104 640 Z"/>
+    <path d="M118 640 L118 548 L134 584 L126 576 L146 618 L136 610 L156 640 Z"/>
+    <path d="M176 644 L176 560 L190 590 L184 584 L202 622 L192 616 L210 644 Z"/>
+    <path d="M232 646 L232 570 L246 600 L240 594 L258 628 L248 622 L266 646 Z"/>
+    <path d="M300 648 L300 586 L312 612 L306 606 L322 636 L314 630 L330 648 Z"/>
+  </g>
+  <g fill="#04091a" opacity="0.9">
+    <path d="M1560 660 L1560 590 L1576 620 L1568 614 L1588 648 L1578 642 L1598 660 Z"/>
+    <path d="M1610 662 L1610 604 L1624 630 L1616 624 L1634 654 L1626 648 L1642 662 Z"/>
+    <path d="M1660 664 L1660 616 L1672 636 L1664 632 L1680 658 L1672 652 L1688 664 Z"/>
+    <path d="M1820 664 L1820 606 L1834 632 L1826 626 L1844 656 L1834 650 L1852 664 Z"/>
+  </g>
+  <!-- Lake -->
+  <rect y="660" width="1920" height="240" fill="url(#lake)"/>
+  <rect y="660" width="1920" height="3" fill="#8fb6e6" opacity="0.28"/>
+
+  <!-- Reflections -->
+  <g filter="url(#soft)" opacity="0.5">
+    <path d="M1180 660 L1920 660 L1920 760 L1500 700 Z" fill="#6187c9" opacity="0.28"/>
+    <rect x="1320" y="672" width="320" height="80" fill="#a7c6ef" opacity="0.18"/>
+    <rect x="1480" y="700" width="260" height="46" fill="#f2b39a" opacity="0.22"/>
+  </g>
+  <g opacity="0.3" fill="#9ec3ee">
+    <rect x="1180" y="700" width="140" height="2"/>
+    <rect x="1320" y="716" width="200" height="2"/>
+    <rect x="1240" y="742" width="260" height="2"/>
+    <rect x="1420" y="768" width="300" height="2"/>
+    <rect x="1300" y="796" width="220" height="2"/>
+    <rect x="1520" y="818" width="260" height="2"/>
+    <rect x="1180" y="842" width="180" height="2"/>
+    <rect x="1470" y="860" width="320" height="2"/>
+  </g>
+  <g opacity="0.22" fill="#f0b49b">
+    <rect x="1500" y="730" width="230" height="2"/>
+    <rect x="1560" y="768" width="180" height="2"/>
+    <rect x="1620" y="808" width="140" height="2"/>
+  </g>
+  <g opacity="0.18" fill="#93b6e8">
+    <rect x="40" y="700" width="180" height="2"/>
+    <rect x="120" y="740" width="240" height="2"/>
+    <rect x="60" y="782" width="160" height="2"/>
+    <rect x="180" y="824" width="220" height="2"/>
+  </g>
+
+  <!-- Vignette to keep interface text readable -->
+  <rect width="1920" height="900" fill="#02050f" opacity="0.22"/>
+</svg>

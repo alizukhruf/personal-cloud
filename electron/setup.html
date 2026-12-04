@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'" />
+  <title>Personal Cloud Setup</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b13; --panel: #0d1524;
+      --line: rgba(148,174,214,.16); --line-strong: rgba(148,174,214,.3);
+      --text: #eef4ff; --muted: #8f9db5;
+      --blue: #168bff; --violet: #38bdf8; /* name kept, value is sky (was #7045ff) */ --green: #45d3a8; --amber: #f4b75c; --red: #ff7f98;
+      font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); overflow: hidden;
+      background: radial-gradient(circle at 82% 8%, rgba(35,82,170,.3), transparent 34%),
+        radial-gradient(circle at 12% 94%, rgba(56,189,248,.16), transparent 36%), var(--bg);
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { height: 100vh; display: grid; grid-template-columns: 268px minmax(0,1fr); }
+    aside {
+      display: flex; flex-direction: column; gap: 28px; padding: 30px 26px 24px;
+      border-right: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(10,17,29,.92), rgba(8,13,23,.7));
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .mark {
+      width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 13px; background: linear-gradient(135deg, var(--blue), var(--violet));
+      box-shadow: 0 14px 34px rgba(22,139,255,.26), inset 0 1px rgba(255,255,255,.28);
+    }
+    .brand strong { display: block; font-size: 16px; letter-spacing: .2px; }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .5px; text-transform: uppercase; }
+    .steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .step {
+      display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+      border-radius: 11px; color: #72809a; font-size: 13px; line-height: 1.2;
+      transition: background .18s ease, color .18s ease;
+    }
+    .step .dot {
+      width: 25px; height: 25px; flex: 0 0 auto; display: grid; place-items: center;
+      border: 1px solid #36445d; border-radius: 50%; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,.02);
+    }
+    .step.active { color: var(--text); background: rgba(62,106,178,.14); }
+    .step.active .dot { background: linear-gradient(135deg, var(--blue), #4b8dff); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(22,139,255,.3); }
+    .step.done { color: #a9bfe0; }
+    .step.done .dot { border-color: rgba(69,211,168,.45); color: var(--green); background: rgba(69,211,168,.08); }
+    .aside-foot { margin-top: auto; color: #65738a; font-size: 11px; line-height: 1.65; }
+    .aside-foot strong { color: #9fb2ce; font-weight: 600; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; color: #8fe0c4; }
+    .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(69,211,168,.8); }
+    main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 30px 48px 26px; overflow: hidden; }
+    .topline { display: flex; justify-content: space-between; align-items: center; min-height: 32px; color: #6f7f99; font-size: 11px; letter-spacing: .65px; text-transform: uppercase; }
+    .topline b { color: #9eb3d3; font-weight: 600; letter-spacing: .2px; text-transform: none; }
+    .stage { flex: 1; min-height: 0; overflow: hidden; padding-top: 22px; }
+    #wizard { height: 100%; }
+    .panel { display: none; height: 100%; overflow: auto; padding-right: 6px; animation: rise .24s ease both; }
+    .panel.active { display: block; }
+    .panel::-webkit-scrollbar { width: 8px; }
+    .panel::-webkit-scrollbar-thumb { background: rgba(148,174,214,.16); border-radius: 99px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .eyebrow { margin: 0 0 9px; color: #68b9ff; font-size: 11px; font-weight: 700; letter-spacing: 1.35px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 31px; line-height: 1.16; letter-spacing: -.55px; font-weight: 650; }
+    .lede { max-width: 660px; margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
+    .hero-orb {
+      width: 118px; height: 118px; flex: 0 0 auto; display: grid; place-items: center; position: relative;
+      border: 1px solid rgba(94,142,224,.25); border-radius: 32px;
+      background: radial-gradient(circle at 34% 28%, rgba(90,166,255,.24), transparent 55%), rgba(13,24,43,.8);
+      box-shadow: 0 24px 60px rgba(2,8,20,.5);
+    }
+    .hero-orb::after { content: ""; position: absolute; inset: 13px; border: 1px dashed rgba(132,171,236,.22); border-radius: 24px; }
+    .features { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 26px; }
+    .feature { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, rgba(22,36,60,.72), rgba(12,21,37,.55)); }
+    .feature svg { color: #69b8ff; }
+    .feature strong { display: block; margin-top: 11px; font-size: 13px; }
+    .feature span { display: block; margin-top: 5px; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+    .note { display: flex; gap: 11px; margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: rgba(16,28,48,.55); color: #a8b7ce; font-size: 12px; line-height: 1.6; }
+    .note svg { flex: 0 0 auto; margin-top: 1px; color: #7eb6f5; }
+    .field { margin-top: 20px; }
+    label.field-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #cbd8eb; font-size: 12px; font-weight: 600; }
+    label.field-label span { color: #6f819d; font-weight: 400; }
+    .input-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; }
+    input[type=text], input[type=password] {
+      width: 100%; min-width: 0; padding: 13px 14px; color: var(--text);
+      border: 1px solid #2a3a55; border-radius: 11px; outline: none;
+      background: rgba(12,22,39,.9); transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input::placeholder { color: #5e6d84; }
+    input[type=text]:focus, input[type=password]:focus { border-color: #3f8ee8; box-shadow: 0 0 0 3px rgba(22,139,255,.12); }
+    input:disabled { opacity: .62; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 42px; padding: 10px 17px; border: 1px solid transparent; border-radius: 10px;
+      color: #dce8f8; background: #1b2941; font-size: 12.5px; font-weight: 650; letter-spacing: .1px;
+      transition: transform .12s ease, filter .15s ease, background .15s ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { cursor: default; opacity: .55; }
+    .btn.primary { color: #fff; background: linear-gradient(135deg, var(--blue), #1f7ce8 72%, var(--violet)); box-shadow: 0 10px 26px rgba(32,104,240,.26); }
+    .btn.ghost { background: transparent; border-color: var(--line-strong); color: #b8c8df; }
+    .btn.soft { background: rgba(37,61,96,.45); border-color: rgba(102,143,202,.2); }
+    .btn.danger { background: rgba(255,127,152,.08); border-color: rgba(255,127,152,.26); color: #ffb3c2; }
+    .btn.small { min-height: 34px; padding: 7px 12px; font-size: 11.5px; border-radius: 8px; }
+    .check-card { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(14,25,43,.62); cursor: pointer; }
+    .check-card input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--blue); }
+    .check-card > span { display: block; min-width: 0; }
+    .check-card > span > strong { display: block; color: var(--text); font-size: 12.5px; }
+    .check-card > span > span { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+    .status { display: flex; gap: 11px; margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(13,24,41,.7); font-size: 12px; line-height: 1.55; }
+    .status svg { flex: 0 0 auto; margin-top: 1px; }
+    .status.ok { border-color: rgba(69,211,168,.25); background: rgba(69,211,168,.055); color: #b8e8da; }
+    .status.warn { border-color: rgba(244,183,92,.3); background: rgba(244,183,92,.06); color: #efd3a8; }
+    .status.error { border-color: rgba(255,127,152,.3); background: rgba(255,127,152,.06); color: #ffc2ce; }
+    .status.info { color: #b7c7dd; }
+    .status strong { color: #fff; }
+    .status code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; word-break: break-all; }
+    .status-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .muted { color: var(--muted); }
+    .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .footer-left { display: flex; align-items: center; gap: 12px; color: #65748c; font-size: 11px; }
+    .footer-actions { display: flex; align-items: center; gap: 9px; }
+    .footer-actions .primary { min-width: 142px; }
+    .link { padding: 4px; border: 0; color: #7f91ad; background: none; font-size: 11.5px; }
+    .link:hover { color: #c5d4e8; }
+    .link.danger:hover { color: #ff9db0; }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+    .radio-stack { display: grid; gap: 9px; margin-top: 10px; }
+    .radio-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(14,25,43,.62); cursor: pointer; }
+    .radio-card:has(input:checked) { border-color: rgba(76,142,232,.55); background: rgba(35,73,126,.2); }
+    .radio-card input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--blue); }
+    .radio-card > span { display: block; min-width: 0; }
+    .radio-card > span > strong { display: block; color: var(--text); font-size: 12.5px; }
+    .radio-card > span > span { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+    .summary { display: grid; gap: 1px; margin-top: 20px; border: 1px solid var(--line); border-radius: 13px; overflow: hidden; background: var(--line); }
+    .summary-row { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 14px; padding: 12px 15px; background: #0d182a; font-size: 12px; }
+    .summary-row dt { color: #73849f; }
+    .summary-row dd { margin: 0; color: #d5e2f3; word-break: break-word; }
+    .success-mark { width: 68px; height: 68px; display: grid; place-items: center; margin-bottom: 22px; border: 1px solid rgba(69,211,168,.3); border-radius: 22px; background: rgba(69,211,168,.07); color: var(--green); box-shadow: 0 20px 48px rgba(0,0,0,.25); }
+    .password-meter { display: flex; gap: 4px; margin-top: 8px; }
+    .password-meter i { height: 3px; flex: 1; border-radius: 9px; background: #25344b; transition: background .2s ease; }
+    .password-meter i.on { background: var(--blue); }
+    .password-meter.strong i.on { background: var(--green); }
+    .hint { margin-top: 7px; color: #6f819d; font-size: 11px; line-height: 1.5; }
+    .section-title { margin: 24px 0 4px; font-size: 13px; }
+    .section-sub { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H7a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9.5a4.75 4.75 0 0 1-.5 9.5Z"/><path d="M9 13.5h6M12 10.5v6"/>
+          </svg>
+        </span>
+        <span><strong>Personal Cloud</strong><small>The Logic Forge</small></span>
+      </div>
+      <ol class="steps" aria-label="Setup progress">
+        <li class="step active" data-step="0"><span class="dot">1</span><span>Welcome</span></li>
+        <li class="step" data-step="1"><span class="dot">2</span><span>Storage</span></li>
+        <li class="step" data-step="2"><span class="dot">3</span><span>Administrator</span></li>
+        <li class="step" data-step="3"><span class="dot">4</span><span>Preferences</span></li>
+        <li class="step" data-step="4"><span class="dot">5</span><span>Ready</span></li>
+      </ol>
+      <div class="aside-foot">
+        <div class="pill"><i></i>Private by design</div>
+        <strong>Local first.</strong><br />
+        Your files and database stay on this PC. Remote access through Tailscale is optional and encrypted.
+      </div>
+    </aside>
+    <main>
+      <div class="topline">
+        <span id="stepCounter">Step 1 of 5</span>
+        <b id="appVersion">Personal Cloud</b>
+      </div>
+      <div class="stage">
+        <form id="wizard" novalidate>
+          <section class="panel active" data-panel="0">
+            <div class="hero">
+              <div>
+                <p class="eyebrow">Welcome</p>
+                <h1 id="welcomeTitle">Your private cloud,<br />on your computer.</h1>
+                <p class="lede">Personal Cloud gives you a polished file library, secure accounts, and optional private remote access. This wizard prepares storage, the administrator account, and Windows startup in a few steps.</p>
+              </div>
+              <div class="hero-orb" aria-hidden="true">
+                <svg width="58" height="58" viewBox="0 0 64 64" fill="none" stroke="#8cc8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M46 49H18a10 10 0 0 1-1.6-19.87A15 15 0 0 1 45.7 26 11.5 11.5 0 0 1 46 49Z"/><path d="M26 36h12M32 30v12"/>
+                </svg>
+              </div>
+            </div>
+            <div class="features">
+              <div class="feature">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <strong>Private storage</strong><span>Files live in a folder you choose, outside the app installation.</span>
+              </div>
+              <div class="feature">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                <strong>Secured account</strong><span>One administrator is created with a password only you know.</span>
+              </div>
+              <div class="feature">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>
+                <strong>Optional remote</strong><span>Use Tailscale Serve for private access from your own devices.</span>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span id="welcomeNote">Setup will check the selected folder, prepare the library, and create a secure database. Nothing is uploaded to a third party.</span>
+            </div>
+          </section>
+          <section class="panel" data-panel="1">
+            <p class="eyebrow">Storage</p>
+            <h1>Where should your cloud live?</h1>
+            <p class="lede">Choose a local or external drive with room for your library. Files, the database, backups, and the drop folder stay together so the cloud can be backed up or moved as one folder.</p>
+            <div class="field">
+              <label class="field-label" for="storagePath">Storage folder <span id="storageHint">Full Windows path</span></label>
+              <div class="input-row">
+                <input id="storagePath" type="text" spellcheck="false" autocomplete="off" placeholder="C:\Users\You\PersonalCloud" />
+                <button type="button" class="btn soft" id="browseButton">Browse...</button>
+              </div>
+            </div>
+            <div class="status info" id="storageStatus">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span id="storageStatusText">The folder will be created if it does not exist. Network shares and drive roots are not allowed.</span>
+            </div>
+            <div class="note">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/></svg>
+              <span>If you choose a folder that already contains a Personal Cloud database, the wizard keeps the existing administrator and data. Existing files are never deleted.</span>
+            </div>
+          </section>
+          <section class="panel" data-panel="2">
+            <p class="eyebrow">Administrator</p>
+            <h1>Protect your cloud.</h1>
+            <p class="lede" id="adminLede">Create the first administrator account. The password is hashed locally and never written to logs, configuration files, or this installer.</p>
+            <div id="existingAdmin" class="status ok hidden">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.4 2.4 4.6-5"/></svg>
+              <span>Existing administrator <strong id="existingAdminName">admin</strong> was found in this folder. The account and password will be preserved; no new account is created.</span>
+            </div>
+            <div id="newAdminFields">
+              <div class="field">
+                <label class="field-label" for="adminUsername">Username</label>
+                <input id="adminUsername" type="text" spellcheck="false" autocomplete="username" maxlength="40" value="admin" placeholder="admin" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="adminPassword">Password <span>12-64 characters</span></label>
+                <input id="adminPassword" type="password" autocomplete="new-password" maxlength="64" placeholder="Choose a strong password" />
+                <div class="password-meter" id="passwordMeter"><i></i><i></i><i></i><i></i></div>
+                <div class="hint" id="passwordHint">Use at least 12 characters. A passphrase of several words is ideal.</div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="adminConfirm">Confirm password</label>
+                <input id="adminConfirm" type="password" autocomplete="new-password" maxlength="64" placeholder="Enter the password again" />
+              </div>
+            </div>
+            <div class="status error hidden" id="accountError"><span id="accountErrorText"></span></div>
+            <div class="note">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <span>You can change the password later from <strong>Settings &rarr; Security</strong>. Additional standard users can be created from the app after setup.</span>
+            </div>
+          </section>
+          <section class="panel" data-panel="3">
+            <p class="eyebrow">Preferences</p>
+            <h1>Make it yours.</h1>
+            <p class="lede">Choose how Personal Cloud starts on Windows and whether it should be reachable from your other devices through Tailscale.</p>
+            <h2 class="section-title">Windows startup</h2>
+            <p class="section-sub">A shortcut is placed in your own Startup folder. Administrator rights are not required.</p>
+            <label class="check-card">
+              <input type="checkbox" id="startAtLogin" checked />
+              <span><strong>Start Personal Cloud with Windows</strong><span>The local server starts automatically after you sign in.</span></span>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="startMinimized" checked />
+              <span><strong>Start in the notification area</strong><span>Windows startup launches quietly. Opening the app from the desktop or Start menu still shows the window.</span></span>
+            </label>
+            <h2 class="section-title">Remote access</h2>
+            <p class="section-sub">Remote access is optional. Local use on this PC always works without Tailscale.</p>
+            <div class="radio-stack">
+              <label class="radio-card">
+                <input type="radio" name="remoteAccess" id="remoteLocal" value="local" checked />
+                <span><strong>This computer only</strong><span>The server listens on 127.0.0.1 and is not reachable from other devices.</span></span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="remoteAccess" id="remoteServe" value="serve" />
+                <span><strong>Private access through Tailscale Serve</strong><span>Your tailnet gets an HTTPS address. No public internet exposure and no router ports are opened.</span></span>
+              </label>
+            </div>
+            <div class="status info" id="tailscaleStatus">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span id="tailscaleStatusText">Checking for Tailscale...</span>
+            </div>
+            <div class="status-actions">
+              <button type="button" class="btn small soft" id="tailscaleCheck">Check again</button>
+              <button type="button" class="btn small soft hidden" id="tailscaleDownload">Download Tailscale</button>
+              <button type="button" class="btn small soft hidden" id="tailscaleAdmin">Open Tailscale admin</button>
+            </div>
+            <div class="status warn hidden" id="remoteWarning">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+              <span id="remoteWarningText">Tailscale is not ready. Setup will continue locally and you can enable remote access later.</span>
+            </div>
+            <div class="status error hidden" id="finishError"><span id="finishErrorText"></span></div>
+          </section>
+          <section class="panel" data-panel="4">
+            <div class="success-mark" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12.5 4.2 4.2L19 7"/></svg>
+            </div>
+            <p class="eyebrow">Ready</p>
+            <h1>Your cloud is ready.</h1>
+            <p class="lede" id="completeMessage">The local server is running. Sign in with the administrator account you just created.</p>
+            <dl class="summary" id="completeSummary"></dl>
+            <div class="status warn hidden" id="completeWarning">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+              <span id="completeWarningText"></span>
+            </div>
+            <div class="status-actions">
+              <button type="button" class="btn small soft" id="openStorageButton">Open storage folder</button>
+              <button type="button" class="btn small soft" id="openLogsButton">View logs</button>
+            </div>
+            <div class="note">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span>Personal Cloud keeps running in the notification area when you close this window. Use the tray menu to reopen it, open storage, restart the server, or exit.</span>
+            </div>
+          </section>
+
+        </form>
+      </div>
+      <div class="footer">
+        <div class="footer-left">
+          <span id="footerStatus">Ready to begin</span>
+          <button type="button" class="link danger" id="quitButton">Quit setup</button>
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="btn ghost hidden" id="backButton">Back</button>
+          <button type="submit" class="btn primary" id="nextButton" form="wizard">Get started</button>
+          <button type="button" class="btn primary hidden" id="openButton">Open Personal Cloud</button>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+      const api = window.personalCloudSetup;
+      const $ = (id) => document.getElementById(id);
+      const stepNames = ['Welcome', 'Storage', 'Administrator', 'Preferences', 'Ready'];
+      let step = 0;
+      let state = {};
+      let storageInfo = null;
+      let tailscale = { installed: false, connected: false, serveConfigured: false, funnelEnabled: false, remoteUrl: '' };
+      let tailscaleError = '';
+      let busy = false;
+      let finished = false;
+
+      function fail(id, message) {
+        const box = $(id);
+        if (!box) return;
+        box.classList.remove('hidden');
+        const text = box.querySelector('span');
+        if (text) text.textContent = message;
+        else box.textContent = message;
+      }
+      function clearFail(id) {
+        const box = $(id);
+        if (box) box.classList.add('hidden');
+      }
+      function setFooter(text) { $('footerStatus').textContent = text; }
+      function nextLabel() {
+        if (step === 0) return state.completed ? 'Review settings' : 'Get started';
+        if (step === 1) return 'Continue';
+        if (step === 2) return 'Continue';
+        if (step === 3) return 'Finish setup';
+        return 'Open Personal Cloud';
+      }
+      function setBusy(value, label) {
+        busy = value;
+        $('nextButton').disabled = value;
+        $('backButton').disabled = value;
+        $('browseButton').disabled = value;
+        $('tailscaleCheck').disabled = value;
+        if (value && label) $('nextButton').innerHTML = '<span class="spinner"></span>' + label;
+        else $('nextButton').textContent = nextLabel();
+      }
+      function formatBytes(bytes) {
+        const value = Number(bytes);
+        if (!Number.isFinite(value) || value <= 0) return '';
+        const gb = value / 1073741824;
+        if (gb >= 1) return (gb >= 100 ? gb.toFixed(0) : gb.toFixed(1)) + ' GB';
+        return Math.max(1, Math.round(value / 1048576)) + ' MB';
+      }
+      function setStorageStatus(type, text) {
+        $('storageStatus').className = 'status ' + type;
+        $('storageStatusText').textContent = text;
+      }
+      function applyStorageInfo(info) {
+        storageInfo = info;
+        const database = info.database || {};
+        if (database.error) {
+          setStorageStatus('error', 'The database in this folder could not be read: ' + database.error + ' Choose another folder or restore a backup.');
+          return false;
+        }
+        if (database.exists && database.valid && !database.hasUsers) {
+          setStorageStatus('error', 'This folder contains an empty or incomplete cloud.db. Choose a new folder, or restore a complete backup before continuing.');
+          return false;
+        }
+        const free = formatBytes(info.freeBytes);
+        if (database.hasUsers) {
+          setStorageStatus('ok', 'Existing cloud database found. Administrator "' + (database.adminUsername || 'admin') + '" and all existing data will be preserved.' + (free ? ' Free space: ' + free + '.' : ''));
+        } else {
+          setStorageStatus('ok', 'Ready. The folder is writable' + (free ? ' with ' + free + ' free' : '') + '. A new database will be created inside it.');
+        }
+        renderAccount();
+        return true;
+      }
+      async function validateStorage(quiet = false) {
+        const value = $('storagePath').value.trim();
+        if (!value) {
+          setStorageStatus('error', 'Choose a storage folder before continuing.');
+          return false;
+        }
+        if (busy) return false;
+        setBusy(true, quiet ? '' : 'Checking folder...');
+        if (!quiet) setFooter('Checking the storage folder...');
+        try {
+          const info = await api.validateStorage(value);
+          return applyStorageInfo(info);
+        } catch (error) {
+          storageInfo = null;
+          setStorageStatus('error', error?.message || 'The storage folder could not be checked.');
+          return false;
+        } finally {
+          setBusy(false);
+          if (!quiet) setFooter('Folder checked');
+        }
+      }
+
+      function renderAccount() {
+        const existing = Boolean(storageInfo && storageInfo.hasExistingUsers);
+        $('existingAdmin').classList.toggle('hidden', !existing);
+        $('newAdminFields').classList.toggle('hidden', existing);
+        clearFail('accountError');
+        if (existing) {
+          $('existingAdminName').textContent = storageInfo.adminUsername || 'admin';
+          $('adminLede').textContent = 'This storage folder already contains a Personal Cloud database. Its administrator and password are preserved.';
+        } else {
+          $('adminLede').textContent = 'Create the first administrator account. The password is hashed locally and never written to logs, configuration files, or this installer.';
+          if (!$('adminUsername').value.trim()) $('adminUsername').value = 'admin';
+        }
+      }
+      function updatePasswordMeter() {
+        const value = $('adminPassword').value;
+        const score = [
+          value.length >= 12,
+          value.length >= 16,
+          /[A-Z]/.test(value) && /[a-z]/.test(value),
+          /[0-9]/.test(value) || /[^A-Za-z0-9]/.test(value),
+        ].filter(Boolean).length;
+        const meter = $('passwordMeter');
+        meter.classList.toggle('strong', score >= 4);
+        [...meter.children].forEach((bar, index) => bar.classList.toggle('on', index < score));
+        $('passwordHint').textContent =
+          value.length === 0
+            ? 'Use at least 12 characters. A passphrase of several words is ideal.'
+            : value.length < 12
+              ? 'Add ' + (12 - value.length) + ' more character' + (12 - value.length === 1 ? '' : 's') + ' to meet the minimum.'
+              : score >= 4
+                ? 'Strong password length. Keep it somewhere safe.'
+                : 'Good length. Mixing words, numbers, or symbols makes it stronger.';
+      }
+      function renderTailscale() {
+        const status = $('tailscaleStatus');
+        const text = $('tailscaleStatusText');
+        const serve = $('remoteServe');
+        $('tailscaleDownload').classList.toggle('hidden', tailscale.installed);
+        $('tailscaleAdmin').classList.toggle('hidden', !tailscale.installed);
+        if (!tailscaleError) $('remoteWarning').classList.add('hidden');
+        let selected = document.querySelector('input[name="remoteAccess"]:checked')?.value || 'local';
+
+        if (!tailscale.installed) {
+          status.className = 'status info';
+          text.textContent = 'Tailscale was not detected on this PC. Local access is ready; remote access can be enabled later from the tray menu after installing Tailscale.';
+          serve.disabled = true;
+        } else if (!tailscale.connected) {
+          status.className = 'status warn';
+          text.textContent = 'Tailscale is installed but not signed in. Sign in to Tailscale, then choose "Check again".';
+          serve.disabled = true;
+        } else if (tailscale.funnelEnabled) {
+          status.className = 'status error';
+          text.textContent = 'Tailscale Funnel is enabled on this PC. Personal Cloud never uses public Funnel. Turn Funnel off in the Tailscale admin console before enabling Serve.';
+          serve.disabled = true;
+        } else {
+          status.className = 'status ok';
+          text.textContent = tailscale.remoteUrl
+            ? 'Tailscale is connected. Private address: ' + tailscale.remoteUrl
+            : 'Tailscale is connected and ready for private Serve access.';
+          serve.disabled = false;
+        }
+        if (serve.disabled && selected === 'serve') {
+          $('remoteLocal').checked = true;
+          $('remoteWarning').classList.remove('hidden');
+          $('remoteWarningText').textContent = 'Remote access is not available yet. Setup will finish with local access only. You can enable Tailscale Serve later from the tray menu.';
+        } else if (tailscaleError) {
+          $('remoteWarning').classList.remove('hidden');
+          $('remoteWarningText').textContent = tailscaleError;
+        }
+      }
+      async function refreshTailscale() {
+        $('tailscaleCheck').disabled = true;
+        tailscaleError = '';
+        $('remoteWarning').classList.add('hidden');
+        $('tailscaleStatus').className = 'status info';
+        $('tailscaleStatusText').textContent = 'Checking for Tailscale...';
+        try {
+          tailscale = await api.testTailscale();
+        } catch (error) {
+          tailscale = { installed: false, connected: false, serveConfigured: false, funnelEnabled: false, remoteUrl: '' };
+          tailscaleError = 'Tailscale status could not be checked: ' + (error?.message || 'unknown error');
+        } finally {
+          renderTailscale();
+          $('tailscaleCheck').disabled = false;
+        }
+      }
+
+      function showStep(next) {
+        if (next < 0 || next > 4) return;
+        step = next;
+        document.querySelectorAll('.panel').forEach((panel) => {
+          panel.classList.toggle('active', Number(panel.dataset.panel) === step);
+        });
+        document.querySelectorAll('.step').forEach((item) => {
+          const index = Number(item.dataset.step);
+          item.classList.toggle('active', index === step);
+          item.classList.toggle('done', index < step);
+        });
+        $('stepCounter').textContent = 'Step ' + (step + 1) + ' of 5 - ' + stepNames[step];
+        $('backButton').classList.toggle('hidden', step === 0 || step === 4);
+        $('nextButton').classList.toggle('hidden', step === 4);
+        $('openButton').classList.toggle('hidden', step !== 4);
+        $('quitButton').textContent = finished || state.completed ? 'Close' : 'Quit setup';
+        clearFail('accountError');
+        clearFail('finishError');
+        $('nextButton').textContent = nextLabel();
+        if (step === 0) setFooter(finished ? 'Setup complete' : 'Ready to begin');
+        if (step === 1) {
+          setFooter('Choose a folder for your library');
+          if (!storageInfo) validateStorage(true);
+        }
+        if (step === 2) {
+          setFooter('Create or preserve the administrator');
+          renderAccount();
+        }
+        if (step === 3) {
+          setFooter('Optional remote access');
+          refreshTailscale();
+        }
+        if (step === 4) setFooter('Personal Cloud is running');
+        const focusTarget = document.querySelector('.panel.active input:not([type="radio"]):not([type="checkbox"]):not([disabled])');
+        if (focusTarget && step > 0 && step < 4) setTimeout(() => focusTarget.focus(), 30);
+        document.querySelector('.panel.active')?.scrollTo({ top: 0 });
+      }
+      function validateAccount() {
+        clearFail('accountError');
+        const existing = Boolean(storageInfo && storageInfo.hasExistingUsers);
+        if (existing) return true;
+        const username = $('adminUsername').value.trim();
+        const password = $('adminPassword').value;
+        const confirm = $('adminConfirm').value;
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]{1,39}$/.test(username)) {
+          fail('accountError', 'Use 2-40 characters starting with a letter or number. Letters, numbers, dots, dashes, and underscores are allowed.');
+          $('adminUsername').focus();
+          return false;
+        }
+        if (password.length < 12 || password.length > 64) {
+          fail('accountError', 'The password must be between 12 and 64 characters.');
+          $('adminPassword').focus();
+          return false;
+        }
+        if (new TextEncoder().encode(password).length > 72) {
+          fail('accountError', 'The password is too long for secure storage. Use 72 bytes or fewer.');
+          $('adminPassword').focus();
+          return false;
+        }
+        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
+          fail('accountError', 'Include at least one uppercase letter, one lowercase letter, and one number.');
+          $('adminPassword').focus();
+          return false;
+        }
+        if (password !== confirm) {
+          fail('accountError', 'The two passwords do not match.');
+          $('adminConfirm').focus();
+          return false;
+        }
+        return true;
+      }
+      async function finishSetup() {
+        if (busy) return;
+        clearFail('finishError');
+        if (!storageInfo || storageInfo.path !== $('storagePath').value.trim()) {
+          if (!(await validateStorage())) {
+            showStep(1);
+            return;
+          }
+        }
+        if (!validateAccount()) {
+          showStep(2);
+          return;
+        }
+        const existing = Boolean(storageInfo && storageInfo.hasExistingUsers);
+        const payload = {
+          storagePath: storageInfo.path,
+          adminUsername: existing ? storageInfo.adminUsername || 'admin' : $('adminUsername').value.trim(),
+          adminPassword: existing ? '' : $('adminPassword').value,
+          startAtLogin: $('startAtLogin').checked,
+          startMinimized: $('startMinimized').checked,
+          remoteAccess: document.querySelector('input[name="remoteAccess"]:checked')?.value || 'local',
+        };
+        setBusy(true, 'Finishing...');
+        setFooter('Preparing the database and starting the server...');
+        try {
+          const result = await api.finish(payload);
+          finished = true;
+          $('adminPassword').value = '';
+          $('adminConfirm').value = '';
+          updatePasswordMeter();
+          renderComplete(result);
+          showStep(4);
+        } catch (error) {
+          fail('finishError', error?.message || 'Setup could not be completed.');
+          setFooter('Setup did not finish');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function summaryRow(label, value) {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        row.className = 'summary-row';
+        dt.textContent = label;
+        dd.textContent = value;
+        row.append(dt, dd);
+        $('completeSummary').append(row);
+      }
+      function renderComplete(result = {}) {
+        const paths = result.paths || {};
+        const startAtLogin = result.startAtLogin ?? $('startAtLogin').checked;
+        const startMinimized = result.startMinimized ?? $('startMinimized').checked;
+        const startup = startAtLogin
+          ? startMinimized
+            ? 'At sign-in, in the notification area'
+            : 'At sign-in, showing the window'
+          : 'Manual only';
+        $('completeSummary').replaceChildren();
+        summaryRow('Storage folder', paths.storageRoot || $('storagePath').value.trim());
+        summaryRow('Administrator', result.username || $('adminUsername').value.trim() || 'admin');
+        summaryRow('Windows startup', startup);
+        summaryRow('Remote access', result.remoteUrl ? result.remoteUrl + ' (Tailscale Serve)' : 'This computer only (127.0.0.1)');
+        $('completeMessage').textContent = result.remoteUrl
+          ? 'Setup is complete. Personal Cloud is running and available at your private Tailscale address.'
+          : result.warning
+            ? 'Setup is complete. Personal Cloud is running with local access; review the note below.'
+            : 'Setup is complete. The local server is running and ready to sign in.';
+        $('completeWarning').classList.toggle('hidden', !result.warning);
+        $('completeWarningText').textContent = result.warning || '';
+        $('quitButton').textContent = 'Close';
+        $('stepCounter').textContent = 'Step 5 of 5 - Ready';
+      }
+
+      $('wizard').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (busy || finished) return;
+        if (step === 0) {
+          showStep(1);
+          return;
+        }
+        if (step === 1) {
+          if (await validateStorage()) showStep(2);
+          return;
+        }
+        if (step === 2) {
+          if (!validateAccount()) return;
+          if (!storageInfo) {
+            showStep(1);
+            return;
+          }
+          showStep(3);
+          return;
+        }
+        if (step === 3) await finishSetup();
+      });
+      $('backButton').addEventListener('click', () => {
+        if (busy || step === 0) return;
+        showStep(step - 1);
+      });
+      $('quitButton').addEventListener('click', async () => {
+        if (busy) return;
+        try {
+          if (finished || state.completed) {
+            await api.close();
+            return;
+          }
+          if (window.confirm('Quit setup? Personal Cloud will not start until setup is finished.')) await api.quit();
+        } catch (error) {
+          setFooter(error?.message || 'The wizard could not close.');
+        }
+      });
+      $('openButton').addEventListener('click', async () => {
+        $('openButton').disabled = true;
+        setFooter('Opening Personal Cloud...');
+        try {
+          await api.openApp();
+        } catch (error) {
+          $('openButton').disabled = false;
+          $('completeWarning').classList.remove('hidden');
+          $('completeWarningText').textContent = error?.message || 'Personal Cloud could not be opened.';
+          setFooter('The application could not be opened');
+        }
+      });
+      $('browseButton').addEventListener('click', async () => {
+        try {
+          const result = await api.pickFolder();
+          const chosen = typeof result === 'string' ? result : result?.canceled ? '' : result?.path || '';
+          if (!chosen) return;
+          $('storagePath').value = chosen;
+          storageInfo = null;
+          await validateStorage();
+        } catch (error) {
+          setStorageStatus('error', error?.message || 'The folder picker could not be opened.');
+        }
+      });
+      $('storagePath').addEventListener('input', () => {
+        storageInfo = null;
+        setStorageStatus('info', 'Folder changed. Choose Continue to check it.');
+      });
+      $('adminPassword').addEventListener('input', updatePasswordMeter);
+      $('startMinimized').addEventListener('change', () => {
+        if ($('startMinimized').checked && !$('startAtLogin').checked) $('startAtLogin').checked = true;
+      });
+      $('startAtLogin').addEventListener('change', () => {
+        if (!$('startAtLogin').checked) $('startMinimized').checked = false;
+      });
+      $('tailscaleCheck').addEventListener('click', refreshTailscale);
+      $('tailscaleDownload').addEventListener('click', () => api.openTailscaleDownload().catch((error) => fail('finishError', error?.message)));
+      $('tailscaleAdmin').addEventListener('click', () => api.openTailscaleAdmin().catch((error) => fail('finishError', error?.message)));
+      $('openStorageButton').addEventListener('click', () => api.openStorage($('storagePath').value.trim()).catch((error) => setFooter(error?.message || 'The storage folder could not be opened.')));
+      $('openLogsButton').addEventListener('click', () => api.openLogs().catch((error) => setFooter(error?.message || 'The logs could not be opened.')));
+      document.querySelectorAll('input[name="remoteAccess"]').forEach((input) => input.addEventListener('change', renderTailscale));
+
+      async function init() {
+        if (!api) {
+          $('nextButton').disabled = true;
+          setFooter('The setup bridge is unavailable. Reinstall Personal Cloud.');
+          return;
+        }
+        try {
+          api.onTailscaleState?.((next) => {
+            if (!next || typeof next !== 'object') return;
+            tailscale = next;
+            tailscaleError = '';
+            if (step === 3) renderTailscale();
+          });
+        } catch {
+          /* live Tailscale updates are optional */
+        }
+        try {
+          state = await api.getState();
+        } catch (error) {
+          $('nextButton').disabled = true;
+          setFooter(error?.message || 'Setup state could not be loaded.');
+          setStorageStatus('error', 'The wizard could not read the current setup state. Close and reopen Personal Cloud Setup.');
+          return;
+        }
+        if (state.tailscale) tailscale = { ...tailscale, ...state.tailscale };
+        $('appVersion').textContent = 'Personal Cloud' + (state.appVersion ? ' ' + state.appVersion : '');
+        $('storagePath').value = state.storagePath || '';
+        $('startAtLogin').checked = state.startAtLogin !== false;
+        $('startMinimized').checked = $('startAtLogin').checked && state.startMinimized !== false;
+        if (state.remoteAccess?.mode === 'serve') $('remoteServe').checked = true;
+        else $('remoteLocal').checked = true;
+        if (state.completed) {
+          $('welcomeTitle').innerHTML = 'Welcome back to<br />your private cloud.';
+          $('welcomeNote').textContent = 'Personal Cloud is already set up. You can review storage, startup, and remote access, then finish to restart the server with the current settings.';
+        }
+        if (!state.isPackaged) $('storageHint').textContent = 'Development mode';
+        updatePasswordMeter();
+        renderTailscale();
+        showStep(0);
+      }
+      init().catch((error) => {
+        setFooter(error?.message || 'Setup could not load.');
+      });
+    })();
+  </script>
+
+</body>
+</html>

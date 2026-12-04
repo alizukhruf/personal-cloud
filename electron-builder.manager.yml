@@ -1,0 +1,68 @@
+# Personal Cloud Server Manager - separate Windows installer.
+#
+# The front end (Personal Cloud) and the Server Manager are two desktop apps
+# that ship two installers from the same repository. This file overrides the
+# package.json "build" block for the manager installer:
+#
+#   npm run dist:manager
+#
+# It bundles only the manager window, the controller and the Web Manager page.
+# The backend (server/) is not shipped here: the manager supervises the copy
+# that the installed Personal Cloud app already provides.
+appId: com.personalcloud.manager
+productName: Personal Cloud Server Manager
+copyright: Copyright © 2026 The Logic Forge
+asar: true
+asarUnpack:
+  - controller/**/*
+  - manager-web/**/*
+npmRebuild: false
+compression: normal
+artifactName: Personal-Cloud-Server-Manager-Setup-${version}-${arch}.${ext}
+extraMetadata:
+  main: manager-desktop/main.js
+directories:
+  output: release
+  buildResources: build
+files:
+  - manager-desktop/**/*
+  - electron/controller-client.js
+  - controller/**/*
+  - manager-web/**/*
+  - package.json
+  # The manager app has no npm dependencies: the controller is dependency free
+  # and this window only uses Electron itself. Keep the installer small.
+  - '!node_modules/**/*'
+extraResources:
+  - from: build/icon-manager.ico
+    to: build/icon-manager.ico
+  - from: docs/SERVER_MANAGER.md
+    to: docs/SERVER_MANAGER.md
+  - from: README.md
+    to: README.md
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon-manager.ico
+  executableName: Personal Cloud Server Manager
+  requestedExecutionLevel: asInvoker
+  legalTrademarks: Personal Cloud is a product of The Logic Forge.
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Personal Cloud Server Manager
+  uninstallDisplayName: Personal Cloud Server Manager
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  installerIcon: build/icon-manager.ico
+  uninstallerIcon: build/icon-manager.ico
+  installerHeaderIcon: build/icon-manager.ico
+  installerLanguages:
+    - en_US
+  language: '1033'

@@ -1,0 +1,18 @@
+# Generated, vendored and hand-tuned files stay out of the formatter.
+node_modules/
+web/dist/
+dist/
+release/
+data/
+ui-screenshots/
+package-lock.json
+logo-animation/stills/
+logo-animation/tools/node_modules/
+
+# Hand-written markup: whitespace is part of the layout (setup wizard, shells).
+*.html
+
+# The theme is hand-ordered CSS (layer cascade) and long-form docs are written
+# by hand, so formatting them would only add noise.
+web/src/theme.css
+*.md

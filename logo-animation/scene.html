@@ -1,0 +1,472 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Personal Cloud â€” logo reveal (8s seamless loop)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #040e1c; overflow: hidden; }
+  #stage { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 669 375" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="669" y2="375" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0e3563" />
+      <stop offset="0.34" stop-color="#0a2448" />
+      <stop offset="0.72" stop-color="#06162b" />
+      <stop offset="1" stop-color="#040d1a" />
+    </linearGradient>
+    <radialGradient id="bgBloom" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2f86f0" stop-opacity="0.30" />
+      <stop offset="0.45" stop-color="#1c5cb4" stop-opacity="0.14" />
+      <stop offset="1" stop-color="#0b2b52" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bgCorner" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8ec8ff" stop-opacity="0.10" />
+      <stop offset="1" stop-color="#0b2b52" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.48" r="0.72">
+      <stop offset="0.45" stop-color="#02060e" stop-opacity="0" />
+      <stop offset="1" stop-color="#02060e" stop-opacity="0.62" />
+    </radialGradient>
+    <linearGradient id="orbitTravel" x1="100" y1="196" x2="562" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7fe2ff" stop-opacity="0.95" />
+      <stop offset="0.5" stop-color="#3aa9ff" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#2f6bff" stop-opacity="0.95" />
+    </linearGradient>
+    <radialGradient id="pulseCore">
+      <stop offset="0" stop-color="#eafaff" stop-opacity="1" />
+      <stop offset="0.22" stop-color="#8fe6ff" stop-opacity="0.85" />
+      <stop offset="0.6" stop-color="#3ab4ff" stop-opacity="0.28" />
+      <stop offset="1" stop-color="#2f7bff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="haloGrad">
+      <stop offset="0" stop-color="#63d6ff" stop-opacity="0.30" />
+      <stop offset="0.45" stop-color="#2f8dff" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#12335b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="finalPulseGrad">
+      <stop offset="0" stop-color="#bfeaff" stop-opacity="0.55" />
+      <stop offset="0.35" stop-color="#4fb8ff" stop-opacity="0.30" />
+      <stop offset="1" stop-color="#1a5fb4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="lockFlashGrad">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="0.35" stop-color="#8cecff" stop-opacity="0.6" />
+      <stop offset="1" stop-color="#37b6ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="hammerFlashGrad">
+      <stop offset="0" stop-color="#fff6d9" stop-opacity="0.95" />
+      <stop offset="0.4" stop-color="#ffd98a" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#e2a33a" stop-opacity="0" />
+    </radialGradient>
+    <filter id="tinyBlur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" />
+    </filter>
+    <linearGradient id="goldTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d2a54b" />
+      <stop offset="0.55" stop-color="#bb8b2c" />
+      <stop offset="1" stop-color="#a1721c" />
+    </linearGradient>
+    <linearGradient id="indigoTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b66dc" />
+      <stop offset="0.6" stop-color="#4550c2" />
+      <stop offset="1" stop-color="#333da2" />
+    </linearGradient>
+    <linearGradient id="blueTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3f74e6" />
+      <stop offset="0.6" stop-color="#2f58c4" />
+      <stop offset="1" stop-color="#24449e" />
+    </linearGradient>
+    <linearGradient id="redTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e05a5a" />
+      <stop offset="0.6" stop-color="#cc4242" />
+      <stop offset="1" stop-color="#ac3131" />
+    </linearGradient>
+    <linearGradient id="videoTile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a60e0" />
+      <stop offset="0.6" stop-color="#444bc8" />
+      <stop offset="1" stop-color="#343aa6" />
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.26" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <filter id="tileShadow" x="-60%" y="-60%" width="240%" height="260%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#01060f" flood-opacity="0.55" />
+    </filter>
+  </defs>
+  <!-- background: same dark blue field and vignette as the reference -->
+  <rect x="0" y="0" width="669" height="375" fill="url(#bgGrad)" />
+  <ellipse cx="322" cy="176" rx="330" ry="260" fill="url(#bgBloom)" />
+  <ellipse cx="120" cy="40" rx="260" ry="180" fill="url(#bgCorner)" />
+  <rect x="0" y="0" width="669" height="375" fill="url(#vignette)" />
+
+  <!-- orbit ring -->
+  <g id="orbit">
+    <path id="orbitBase" fill="none" stroke="#7fc0ff" stroke-opacity="0.26" stroke-width="1.15" />
+    <path id="orbitArcLong" fill="none" stroke="url(#orbitTravel)" stroke-opacity="0.20" stroke-width="1.9" stroke-linecap="round" />
+    <path id="orbitArcHead" fill="none" stroke="#cdf3ff" stroke-opacity="0.85" stroke-width="2.1" stroke-linecap="round" />
+    <g id="orbitHead">
+      <circle id="orbitHeadHalo" r="34" fill="url(#pulseCore)" opacity="0.35" />
+      <circle id="orbitHeadCore2" r="8" fill="#8fe6ff" opacity="0.45" filter="url(#tinyBlur)" />
+      <circle id="orbitHeadCore" r="3.4" fill="#f2fdff" opacity="0.95" />
+    </g>
+  </g>
+  <!-- floating app tiles -->
+  <g id="iconMusic" filter="url(#tileShadow)">
+    <rect x="-28" y="-28" width="56" height="56" rx="15" fill="url(#goldTile)" />
+    <rect x="-28" y="-28" width="56" height="56" rx="15" fill="none" stroke="#ffe6b0" stroke-opacity="0.30" stroke-width="1" />
+    <path d="M-28 -13 A15 15 0 0 1 -13 -28 H13 A15 15 0 0 1 28 -28 V-4 H-28 Z" fill="url(#gloss)" />
+    <g fill="none" stroke="#fffdf7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-3 6V-7l12-2v13" />
+      <circle cx="-6" cy="6" r="3.1" />
+      <circle cx="6" cy="4" r="3.1" />
+    </g>
+  </g>
+
+  <g id="iconFolder" filter="url(#tileShadow)">
+    <rect x="-25" y="-25" width="50" height="50" rx="14" fill="url(#indigoTile)" />
+    <rect x="-25" y="-25" width="50" height="50" rx="14" fill="none" stroke="#c9d0ff" stroke-opacity="0.28" stroke-width="1" />
+    <path d="M-25 -12 A14 14 0 0 1 -11 -25 H11 A14 14 0 0 1 25 -25 V-3 H-25 Z" fill="url(#gloss)" />
+    <g fill="none" stroke="#f4f6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-11.5 11.5h23a2.6 2.6 0 0 0 2.6-2.6V-4a2.6 2.6 0 0 0-2.6-2.6h-8.6a2.4 2.4 0 0 1-2-1.1l-1.4-2.2a2.4 2.4 0 0 0-2-1.1h-9a2.6 2.6 0 0 0-2.6 2.6v12.3a2.6 2.6 0 0 0 2.6 2.6Z" />
+    </g>
+  </g>
+
+  <g id="iconPhoto" filter="url(#tileShadow)">
+    <rect x="-26.5" y="-26.5" width="53" height="53" rx="14.5" fill="url(#blueTile)" />
+    <rect x="-26.5" y="-26.5" width="53" height="53" rx="14.5" fill="none" stroke="#cfe0ff" stroke-opacity="0.28" stroke-width="1" />
+    <path d="M-26.5 -12 A14.5 14.5 0 0 1 -12 -26.5 H12 A14.5 14.5 0 0 1 26.5 -26.5 V-3 H-26.5 Z" fill="url(#gloss)" />
+    <g fill="none" stroke="#f4f8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-11.5" y="-11.5" width="23" height="23" rx="4" />
+      <circle cx="-3.6" cy="-3.6" r="1.9" />
+      <path d="m11.5 3.4-3.4-3.4a2.3 2.3 0 0 0-3.2 0L-11.5 11.5" />
+    </g>
+  </g>
+
+  <g id="iconDoc" filter="url(#tileShadow)">
+    <rect x="-25" y="-25" width="50" height="50" rx="14" fill="url(#redTile)" />
+    <rect x="-25" y="-25" width="50" height="50" rx="14" fill="none" stroke="#ffd3d3" stroke-opacity="0.28" stroke-width="1" />
+    <path d="M-25 -12 A14 14 0 0 1 -11 -25 H11 A14 14 0 0 1 25 -25 V-3 H-25 Z" fill="url(#gloss)" />
+    <g fill="none" stroke="#fff6f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.2 -12.5H-8.4a2.4 2.4 0 0 0-2.4 2.4v20.2a2.4 2.4 0 0 0 2.4 2.4h12.8a2.4 2.4 0 0 0 2.4-2.4V1.1Z" />
+      <path d="M1.6 -12.5V.4h5.2" />
+      <path d="M-6.6 5.2h9.2M-6.6 9.6h9.2" />
+    </g>
+  </g>
+
+  <g id="iconVideo" filter="url(#tileShadow)">
+    <rect x="-26.5" y="-26.5" width="53" height="53" rx="14.5" fill="url(#videoTile)" />
+    <rect x="-26.5" y="-26.5" width="53" height="53" rx="14.5" fill="none" stroke="#d2d6ff" stroke-opacity="0.28" stroke-width="1" />
+    <path d="M-26.5 -12 A14.5 14.5 0 0 1 -12 -26.5 H12 A14.5 14.5 0 0 1 26.5 -26.5 V-3 H-26.5 Z" fill="url(#gloss)" />
+    <g fill="none" stroke="#f5f6ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-12" y="-7.5" width="15" height="15" rx="3.4" />
+      <path d="m3 1.2 5.4-3.2a1 1 0 0 1 1.5.9v9.4a1 1 0 0 1-1.5.9L3 5.9Z" />
+    </g>
+  </g>
+  <!-- central logo -->
+  <g id="logoGlow">
+    <ellipse cx="318" cy="170" rx="120" ry="124" fill="url(#haloGrad)" />
+    <ellipse cx="318" cy="172" rx="90" ry="94" fill="url(#haloGrad)" opacity="0.55" />
+  </g>
+
+  <g id="logoWrap">
+    <g id="logoMove" transform="translate(318 173) scale(1.62) translate(-60 -60)">
+      <defs>
+        <linearGradient id="pcRing" x1="14" y1="2" x2="106" y2="118" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#5ceaff" />
+          <stop offset="0.5" stop-color="#22b6ff" />
+          <stop offset="1" stop-color="#2f6bff" />
+        </linearGradient>
+        <radialGradient id="pcFill" cx="0.5" cy="0.32" r="0.85">
+          <stop offset="0" stop-color="#1b4d88" />
+          <stop offset="0.55" stop-color="#11325a" />
+          <stop offset="1" stop-color="#08192e" />
+        </radialGradient>
+        <linearGradient id="pcGold" x1="64" y1="68" x2="90" y2="92" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ffeab8" />
+          <stop offset="0.5" stop-color="#f3c56a" />
+          <stop offset="1" stop-color="#d3962e" />
+        </linearGradient>
+        <linearGradient id="pcCyan" x1="26" y1="36" x2="90" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#9beeff" />
+          <stop offset="0.55" stop-color="#35c6ff" />
+          <stop offset="1" stop-color="#2f8dff" />
+        </linearGradient>
+        <clipPath id="pcCloudClip">
+          <path d="M34 70 C28.5 70 24.5 66 24.5 60.5 C24.5 54.5 29 50.5 35 50.5 C36.5 42 43.5 36 52 36 C60 36 66.5 41 68.5 48 C76 48.5 82.5 54 82.5 61 C82.5 66.5 78 70 71.5 70 Z" />
+        </clipPath>
+        <filter id="pcBloom" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3.2" />
+        </filter>
+      </defs>
+
+      <!-- neon bloom behind the hexagon -->
+      <path id="hexBloom" d="M60 6 102 33 102 87 60 114 18 87 18 33Z" fill="none" stroke="#33c6ff" stroke-width="7.4" stroke-linejoin="round" filter="url(#pcBloom)" opacity="0" />
+
+      <!-- hexagon body -->
+      <path id="hexFill" d="M60 6 102 33 102 87 60 114 18 87 18 33Z" fill="url(#pcFill)" opacity="0" />
+      <path id="hexInner" d="M60 6 102 33 102 87 60 114 18 87 18 33Z" fill="none" stroke="#6fd2ff" stroke-opacity="0.26" stroke-width="1.3" stroke-linejoin="round" transform="translate(60 60) scale(0.88) translate(-60 -60)" opacity="0" />
+
+      <!-- hexagon frame: six edges assemble one by one -->
+      <g fill="none" stroke="url(#pcRing)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <line id="hexSeg0" x1="60" y1="6" x2="102" y2="33" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="hexSeg1" x1="102" y1="33" x2="102" y2="87" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="hexSeg2" x1="102" y1="87" x2="60" y2="114" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="hexSeg3" x1="60" y1="114" x2="18" y2="87" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="hexSeg4" x1="18" y1="87" x2="18" y2="33" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <line id="hexSeg5" x1="18" y1="33" x2="60" y2="6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      </g>
+      <!-- cloud interior -->
+      <path id="cloudFill" d="M34 70 C28.5 70 24.5 66 24.5 60.5 C24.5 54.5 29 50.5 35 50.5 C36.5 42 43.5 36 52 36 C60 36 66.5 41 68.5 48 C76 48.5 82.5 54 82.5 61 C82.5 66.5 78 70 71.5 70 Z" fill="rgba(10, 42, 82, 0.88)" opacity="0" />
+      <g id="cloudLine0" opacity="0">
+        <line x1="40" y1="43" x2="60" y2="43" stroke="#54b0ff" stroke-width="2.6" stroke-linecap="round" opacity="0.5" filter="url(#pcBloom)" />
+        <line x1="40" y1="43" x2="60" y2="43" stroke="#a5e4ff" stroke-width="1.3" stroke-linecap="round" />
+      </g>
+      <g id="cloudLine1" opacity="0">
+        <line x1="33" y1="49" x2="87" y2="49" stroke="#54b0ff" stroke-width="2.6" stroke-linecap="round" opacity="0.5" filter="url(#pcBloom)" />
+        <line x1="33" y1="49" x2="87" y2="49" stroke="#a5e4ff" stroke-width="1.3" stroke-linecap="round" />
+      </g>
+      <g id="cloudLine2" opacity="0">
+        <line x1="33" y1="55" x2="83" y2="55" stroke="#54b0ff" stroke-width="2.6" stroke-linecap="round" opacity="0.5" filter="url(#pcBloom)" />
+        <line x1="33" y1="55" x2="83" y2="55" stroke="#a5e4ff" stroke-width="1.3" stroke-linecap="round" />
+      </g>
+      <g id="cloudLine3" opacity="0">
+        <line x1="30" y1="61.5" x2="72" y2="61.5" stroke="#54b0ff" stroke-width="2.6" stroke-linecap="round" opacity="0.5" filter="url(#pcBloom)" />
+        <line x1="30" y1="61.5" x2="72" y2="61.5" stroke="#a5e4ff" stroke-width="1.3" stroke-linecap="round" />
+      </g>
+      <g fill="#7fd4ff">
+        <circle id="cloudDot0" cx="40" cy="43" r="1.7" opacity="0" />
+        <circle id="cloudDot1" cx="87" cy="49" r="1.7" opacity="0" />
+        <circle id="cloudDot2" cx="83" cy="55" r="1.7" opacity="0" />
+        <circle id="cloudDot3" cx="30" cy="61.5" r="1.7" opacity="0" />
+      </g>
+
+      <!-- cloud outline, drawn stroke by stroke -->
+      <path id="cloudDrawBloom" d="M34 70 C28.5 70 24.5 66 24.5 60.5 C24.5 54.5 29 50.5 35 50.5 C36.5 42 43.5 36 52 36 C60 36 66.5 41 68.5 48 C76 48.5 82.5 54 82.5 61 C82.5 66.5 78 70 71.5 70 Z" fill="none" stroke="#45c9ff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" filter="url(#pcBloom)" opacity="0" />
+      <path id="cloudDraw" d="M34 70 C28.5 70 24.5 66 24.5 60.5 C24.5 54.5 29 50.5 35 50.5 C36.5 42 43.5 36 52 36 C60 36 66.5 41 68.5 48 C76 48.5 82.5 54 82.5 61 C82.5 66.5 78 70 71.5 70 Z" fill="none" stroke="url(#pcCyan)" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+
+      <!-- circuit branches below the cloud -->
+      <g stroke="#6fc9ff" stroke-width="1.35" stroke-linecap="round" fill="none">
+        <path id="branch0" d="M40 70v7l-5 5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="branch1" d="M56 70v12" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="branch2" d="M74 66.5v6l5 5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+      </g>
+      <g fill="#6fc9ff">
+        <circle id="branchDot0" cx="35" cy="82" r="1.8" opacity="0" />
+        <circle id="branchDot1" cx="56" cy="82" r="1.8" opacity="0" />
+        <circle id="branchDot2" cx="79" cy="77.5" r="1.8" opacity="0" />
+      </g>
+
+      <!-- lock -->
+      <circle id="lockFlash" cx="66" cy="48" r="18" fill="url(#lockFlashGrad)" opacity="0" />
+      <g id="lockGroup" opacity="0">
+        <path d="M60.5 42v-3.6a5.5 5.5 0 0 1 11 0V42" fill="none" stroke="#4ad6ff" stroke-width="2.5" stroke-linecap="round" />
+        <rect x="54.5" y="40.5" width="23" height="16.5" rx="3.8" fill="#22bdf2" stroke="#9af1ff" stroke-width="1.1" />
+        <circle cx="66" cy="47.2" r="2.2" fill="#082033" />
+        <path d="M66 48.6v3.1" stroke="#082033" stroke-width="1.7" stroke-linecap="round" />
+      </g>
+
+      <!-- gold hammer -->
+      <circle id="hammerFlash" cx="73" cy="74" r="21" fill="url(#hammerFlashGrad)" opacity="0" />
+      <g id="hammerMove">
+        <g transform="rotate(46 73 74)">
+          <rect x="70.9" y="76.5" width="4.2" height="16" rx="2.1" fill="url(#pcGold)" />
+          <rect x="64.5" y="70.2" width="17" height="7.6" rx="2.6" fill="url(#pcGold)" />
+          <rect x="64.5" y="70.2" width="5.6" height="7.6" rx="2.2" fill="#ffeec4" opacity="0.7" />
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- single soft bloom over the finished mark -->
+  <circle id="finalPulse" cx="318" cy="170" r="160" fill="url(#finalPulseGrad)" opacity="0" style="mix-blend-mode: screen" />
+</svg>
+<script>
+(function () {
+  'use strict';
+  var DUR = 8;
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (x, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, x)); };
+  var smooth = function (x) { x = clamp(x); return x * x * (3 - 2 * x); };
+  var outCubic = function (x) { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+  var inOutCubic = function (x) { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var outBack = function (x, s) { s = s === undefined ? 1.2 : s; x = clamp(x); var c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+  var seg = function (t, a, b, fn) { return fn(clamp((t - a) / (b - a))); };
+  var bump = function (t, at, len) { return Math.max(0, 1 - Math.abs(t - at) / len); };
+
+  // orbit geometry: the same tilted oval as the reference (centre 331,196 / 231x82 / -6deg)
+  var ECX = 331, ECY = 196, ERX = 231, ERY = 82, EROT = -6;
+  var rad = EROT * Math.PI / 180;
+  var ox = ERX * Math.cos(rad), oy = ERX * Math.sin(rad);
+  var orbitD = 'M' + (ECX + ox) + ' ' + (ECY + oy) +
+    ' A' + ERX + ' ' + ERY + ' ' + EROT + ' 1 1 ' + (ECX - ox) + ' ' + (ECY - oy) +
+    ' A' + ERX + ' ' + ERY + ' ' + EROT + ' 1 1 ' + (ECX + ox) + ' ' + (ECY + oy);
+  var orbitBase = $('orbitBase');
+  var orbitArcLong = $('orbitArcLong');
+  var orbitArcHead = $('orbitArcHead');
+  var orbitHead = $('orbitHead');
+  var orbitHeadHalo = $('orbitHeadHalo');
+  var orbitHeadCore = $('orbitHeadCore');
+  var orbitHeadCore2 = $('orbitHeadCore2');
+  [orbitBase, orbitArcLong, orbitArcHead].forEach(function (el) { el.setAttribute('d', orbitD); });
+  var OL = orbitBase.getTotalLength();
+  var TAIL = OL * 0.26, HEAD = OL * 0.075;
+  orbitArcLong.setAttribute('stroke-dasharray', TAIL + ' ' + (OL - TAIL));
+  orbitArcHead.setAttribute('stroke-dasharray', HEAD + ' ' + (OL - HEAD));
+
+  var ICONS = [
+    { id: 'iconMusic',  cx: 73,  cy: 79,  rot: -8, phase: 0.00 },
+    { id: 'iconFolder', cx: 39,  cy: 190, rot: -6, phase: 0.27 },
+    { id: 'iconPhoto',  cx: 550, cy: 53,  rot: 2,  phase: 0.52 },
+    { id: 'iconDoc',    cx: 608, cy: 172, rot: 5,  phase: 0.74 },
+    { id: 'iconVideo',  cx: 496, cy: 275, rot: -2, phase: 0.13 }
+  ].map(function (o) { o.el = $(o.id); return o; });
+
+  var hexSegs = [0, 1, 2, 3, 4, 5].map(function (i) { return $('hexSeg' + i); });
+  var hexBloom = $('hexBloom'), hexFill = $('hexFill'), hexInner = $('hexInner');
+  var cloudFill = $('cloudFill'), cloudDraw = $('cloudDraw'), cloudDrawBloom = $('cloudDrawBloom');
+  var cloudLines = [0, 1, 2, 3].map(function (i) { return $('cloudLine' + i); });
+  var cloudDots = [0, 1, 2, 3].map(function (i) { return $('cloudDot' + i); });
+  var branches = [0, 1, 2].map(function (i) { return $('branch' + i); });
+  var branchDots = [0, 1, 2].map(function (i) { return $('branchDot' + i); });
+  var lockGroup = $('lockGroup'), lockFlash = $('lockFlash');
+  var hammerMove = $('hammerMove'), hammerFlash = $('hammerFlash');
+  var finalPulse = $('finalPulse'), logoGlow = $('logoGlow'), logoWrap = $('logoWrap');
+
+  var CLOUD_LINE_AT = [2.50, 2.69, 2.88, 3.07];
+  var CLOUD_DOT_AT = [2.64, 2.83, 3.02, 3.21];
+  var BRANCH_AT = [3.10, 3.32, 3.54];
+  var BRANCH_DOT_AT = [3.62, 3.80, 3.98];
+  function render(time) {
+    var t = ((time % DUR) + DUR) % DUR;
+    var prog = t / DUR;
+
+    // orbit: one revolution per loop; a soft light pulse rides the path
+    var travel = prog * OL;
+    orbitArcLong.setAttribute('stroke-dashoffset', (-(travel - TAIL)).toFixed(2));
+    orbitArcHead.setAttribute('stroke-dashoffset', (-(travel - HEAD)).toFixed(2));
+    var pt = orbitBase.getPointAtLength(travel % OL);
+    orbitHead.setAttribute('transform', 'translate(' + pt.x.toFixed(2) + ' ' + pt.y.toFixed(2) + ')');
+    var breath = 0.5 - 0.5 * Math.cos(prog * Math.PI * 2);
+    orbitHeadHalo.setAttribute('r', (30 + 5 * breath).toFixed(2));
+    orbitHeadHalo.setAttribute('opacity', (0.20 + 0.18 * breath).toFixed(3));
+    orbitHeadCore2.setAttribute('opacity', (0.30 + 0.25 * breath).toFixed(3));
+    orbitHeadCore.setAttribute('opacity', (0.70 + 0.28 * breath).toFixed(3));
+
+    // floating tiles: gentle looping bob and a whisper of tilt
+    for (var i = 0; i < ICONS.length; i++) {
+      var ic = ICONS[i];
+      var ph = (prog + ic.phase) * Math.PI * 2;
+      var bob = Math.sin(ph) * 3.2;
+      var tilt = Math.sin(ph + 0.6) * 0.7;
+      ic.el.setAttribute('transform', 'translate(' + ic.cx + ' ' + (ic.cy + bob).toFixed(2) + ') rotate(' + (ic.rot + tilt).toFixed(2) + ')');
+    }
+
+    // hexagon frame assembles edge by edge
+    for (var s = 0; s < hexSegs.length; s++) {
+      var p0 = 0.14 + s * 0.19;
+      var drawn = seg(t, p0, p0 + 0.46, outCubic);
+      hexSegs[s].setAttribute('stroke-dashoffset', (1 - drawn).toFixed(4));
+      hexSegs[s].setAttribute('opacity', Math.min(1, drawn * 30).toFixed(3));
+    }
+    hexFill.setAttribute('opacity', seg(t, 1.06, 1.86, smooth).toFixed(3));
+    hexInner.setAttribute('opacity', (seg(t, 1.25, 2.0, smooth) * 0.9).toFixed(3));
+    hexBloom.setAttribute('opacity', (seg(t, 1.10, 2.20, smooth) * 0.55).toFixed(3));
+
+    // cloud outline draws itself, fill settles underneath
+    var cloudP = seg(t, 1.62, 2.78, inOutCubic);
+    cloudDraw.setAttribute('stroke-dashoffset', (1 - cloudP).toFixed(4));
+    cloudDraw.setAttribute('opacity', Math.min(1, cloudP * 30).toFixed(3));
+    cloudDrawBloom.setAttribute('stroke-dashoffset', (1 - cloudP).toFixed(4));
+    cloudDrawBloom.setAttribute('opacity', (seg(t, 1.62, 2.78, smooth) * 0.45 * Math.min(1, cloudP * 30)).toFixed(3));
+    cloudFill.setAttribute('opacity', seg(t, 1.95, 2.75, smooth).toFixed(3));
+
+    // inner circuit lines and dots light up one by one
+    for (var c = 0; c < 4; c++) {
+      cloudLines[c].setAttribute('opacity', seg(t, CLOUD_LINE_AT[c], CLOUD_LINE_AT[c] + 0.24, outCubic).toFixed(3));
+      var cd = clamp((t - CLOUD_DOT_AT[c]) / 0.26);
+      cloudDots[c].setAttribute('opacity', outCubic(cd).toFixed(3));
+      cloudDots[c].setAttribute('r', (1.7 * (0.55 + 0.45 * outBack(cd, 1.6))).toFixed(2));
+    }
+
+    // lower circuit branches, then their dots
+    for (var b = 0; b < 3; b++) {
+      var bp = seg(t, BRANCH_AT[b], BRANCH_AT[b] + 0.34, outCubic);
+      branches[b].setAttribute('stroke-dashoffset', (1 - bp).toFixed(4));
+      branches[b].setAttribute('opacity', Math.min(1, bp * 30).toFixed(3));
+      var bd = clamp((t - BRANCH_DOT_AT[b]) / 0.28);
+      branchDots[b].setAttribute('opacity', outCubic(bd).toFixed(3));
+      branchDots[b].setAttribute('r', (1.8 * (0.5 + 0.5 * outBack(bd, 1.6))).toFixed(2));
+    }
+    // lock fades and scales into the centre of the cloud
+    var lockIn = clamp((t - 3.96) / 0.74);
+    lockGroup.setAttribute('opacity', smooth(lockIn).toFixed(3));
+    var lk = 0.55 + 0.45 * outBack(lockIn, 1.5);
+    lockGroup.setAttribute('transform', 'translate(66 48) scale(' + lk.toFixed(4) + ') translate(-66 -48)');
+    var lf = bump(t, 4.66, 0.42);
+    lockFlash.setAttribute('opacity', (lf * 0.9).toFixed(3));
+    lockFlash.setAttribute('r', (16 + 5 * lf).toFixed(2));
+
+    // gold hammer slides in from the lower right and settles into place
+    var hp = clamp((t - 4.62) / 0.90);
+    var he = outBack(hp, 0.9);
+    var hdx = (1 - he) * 30, hdy = (1 - he) * 32, hrot = (1 - he) * -26;
+    hammerMove.setAttribute('opacity', smooth(clamp((t - 4.62) / 0.28)).toFixed(3));
+    hammerMove.setAttribute('transform', 'translate(' + hdx.toFixed(2) + ' ' + hdy.toFixed(2) + ') rotate(' + hrot.toFixed(2) + ' 73 74)');
+    var hf = bump(t, 5.48, 0.36);
+    hammerFlash.setAttribute('opacity', (hf * 0.85).toFixed(3));
+    hammerFlash.setAttribute('r', (17 + 7 * hf).toFixed(2));
+
+    // one soft blue bloom over the completed mark, then a one second hold
+    var pulseP = clamp((t - 5.60) / 0.80);
+    var pulseAmt = Math.sin(Math.PI * pulseP);
+    var glowBase = seg(t, 0.90, 2.20, smooth);
+
+    // seamless outro: the mark dissolves while ring and tiles keep moving
+    var out = seg(t, 7.40, 8.00, inOutCubic);
+    var remain = 1 - out;
+
+    var pulseScale = 0.85 + 0.45 * outCubic(pulseP);
+    finalPulse.setAttribute('transform', 'translate(318 170) scale(' + pulseScale.toFixed(4) + ') translate(-318 -170)');
+    finalPulse.setAttribute('opacity', (pulseAmt * 0.75 * remain).toFixed(3));
+
+    logoGlow.setAttribute('opacity', (glowBase * (0.75 + 0.25 * pulseAmt) * remain).toFixed(3));
+    logoWrap.setAttribute('opacity', remain.toFixed(3));
+    logoWrap.setAttribute('transform', 'translate(318 173) scale(' + (1 + 0.02 * out).toFixed(4) + ') translate(-318 -173)');
+  }
+
+  window.__duration = DUR;
+  window.__renderFrame = function (t) { render(t); return true; };
+
+  var params = new URLSearchParams(location.search);
+  if (params.has('capture')) {
+    render(0);
+  } else if (params.has('t') && !Number.isNaN(parseFloat(params.get('t')))) {
+    render(parseFloat(params.get('t')));
+  } else {
+    var t0 = null;
+    var tick = function (now) {
+      if (t0 === null) t0 = now;
+      render(((now - t0) / 1000) % DUR);
+      window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  }
+  document.documentElement.setAttribute('data-ready', '1');
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

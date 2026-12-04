@@ -1,0 +1,157 @@
+{
+  "name": "personal-cloud",
+  "private": true,
+  "version": "1.0.1",
+  "description": "Personal Cloud - a private, self-hosted cloud storage application.",
+  "author": {
+    "name": "The Logic Forge"
+  },
+  "main": "electron/main.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch server/index.js",
+    "dev:web": "vite --config web/vite.config.js",
+    "build": "vite build --config web/vite.config.js",
+    "start": "node server/index.js",
+    "controller": "node controller/index.js",
+    "controller:dev": "node --watch controller/index.js",
+    "preview": "vite preview --config web/vite.config.js",
+    "desktop": "npm run build && electron .",
+    "manager": "electron manager-desktop/main.js",
+    "test:backend": "node scripts/smoke-test.mjs",
+    "test:trash": "node scripts/dev/trash-smoke.mjs",
+    "test:controller": "node scripts/dev/controller-smoke.mjs",
+    "test:client": "node scripts/dev/controller-client-smoke.mjs",
+    "test": "npm run test:backend && npm run test:trash && npm run test:controller && npm run test:client",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-icons.ps1",
+    "repair:tailscale": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/repair-tailscale.ps1",
+    "dist": "npm run build && electron-builder --win nsis --x64",
+    "dist:manager": "electron-builder --config electron-builder.manager.yml --win nsis --x64",
+    "dist:installer": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1",
+    "dist:zip": "node scripts/make-desktop-zip.mjs",
+    "verify:bundle": "node scripts/verify-bundle.mjs release/win-unpacked/resources"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.553.0",
+    "mime-types": "^3.0.1",
+    "multer": "^2.0.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-react": "^5.1.1",
+    "concurrently": "^9.2.1",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "vite": "^7.2.2"
+  },
+  "build": {
+    "appId": "com.personalcloud.desktop",
+    "productName": "Personal Cloud",
+    "copyright": "Copyright © 2026 The Logic Forge",
+    "asar": true,
+    "asarUnpack": [
+      "server/**/*",
+      "controller/**/*",
+      "manager-web/**/*",
+      "web/dist/**/*",
+      "node_modules/**/*"
+    ],
+    "npmRebuild": false,
+    "compression": "normal",
+    "artifactName": "Personal-Cloud-Setup-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "web/dist/**/*",
+      "electron/**/*",
+      "controller/**/*",
+      "manager-web/**/*",
+      "server/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "build/icon.ico"
+      },
+      {
+        "from": "scripts",
+        "to": "scripts",
+        "filter": [
+          "**/*",
+          "!dev/**"
+        ]
+      },
+      {
+        "from": "docs",
+        "to": "docs",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "README.md",
+        "to": "README.md"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "executableName": "Personal Cloud",
+      "requestedExecutionLevel": "asInvoker",
+      "legalTrademarks": "Personal Cloud is a product of The Logic Forge."
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Personal Cloud",
+      "uninstallDisplayName": "Personal Cloud",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
+      "installerLanguages": [
+        "en_US"
+      ],
+      "language": "1033"
+    }
+  }
+}
