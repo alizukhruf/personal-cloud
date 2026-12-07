@@ -21724,3 +21724,1202 @@ html[data-theme="royal"] {
 }
 
 
+/* ============================================================================
+   Layer 10 - light scheme
+   ----------------------------------------------------------------------------
+   Layers 1-9 paint a dark workspace. This layer paints the same interface on
+   paper and keys off exactly one attribute, `data-scheme`, written by
+   AppearanceContext from the user's Light / Dark / System choice:
+
+       html[data-scheme="light"]     -> paper
+       no attribute / "dark"          -> layers 1-9, untouched
+
+   Nothing here is an inversion. Themes keep their hue identity (Ocean stays
+   teal, Sunset stays warm) but the surfaces drop from glow-lit near-black to
+   white cards separated by hairlines: on paper, elevation is a border and a
+   short shadow, not light. Text is re-picked for AA on white, accents and
+   status colours are darkened because #22d3ee and #fbbf24 cannot carry a white
+   label, and the glow tokens become restrained tinted shadows.
+
+   Trap worth repeating: a light override of an on-state must restate the class
+   that creates the state. `html[data-scheme="light"] .x` is less specific than
+   `.x.is-active`, so every compound the dark layers use for a state is repeated
+   here with the same compound, or the dark on-state wins.
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+
+html[data-scheme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f7fc;
+  --bg-deep: #e9eff9;
+  --bg-sidebar: #ffffff;
+
+  --surface: #ffffff;
+  --surface-2: #f6f9fe;
+  --surface-3: #edf3fc;
+  --surface-glass: rgba(255, 255, 255, 0.74);
+  --surface-lit: #ffffff;
+  --surface-well: #f2f6fd;
+  --panel-bg: rgba(255, 255, 255, 0.94);
+  --panel-rgb: 255, 255, 255;
+
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.2);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+
+  --text: #101c2e;
+  --text-2: #2b3a53;
+  --text-soft: #3d4d68;
+  --muted: #4f5d76;
+  --faint: #5f6c85;
+
+  --accent: #1f6fe0;
+  --accent-strong: #1758bb;
+  --accent-soft: rgba(31, 111, 224, 0.12);
+  --accent-rgb: 31, 111, 224;
+  --link: #1657b8;
+  --accent-violet: #0e7490;
+  --violet: #0e7490;
+
+  --grad: linear-gradient(90deg, #0891b2 0%, #1f6fe0 52%, #3b82f6 100%);
+  --grad-a: #0891b2;
+  --grad-b: #1f6fe0;
+  --grad-c: #3b82f6;
+
+  --cyan: #0e7490;
+  --blue: #1f6fe0;
+  --pink: #be185d;
+
+  --flame: #c2410c;
+  --flame-soft: rgba(194, 65, 12, 0.12);
+
+  --ok: #047857;
+  --ok-soft: rgba(4, 120, 87, 0.12);
+  --success: #047857;
+  --warn: #a16207;
+  --warn-soft: rgba(161, 98, 7, 0.12);
+  --warning: #a16207;
+  --danger: #b42318;
+  --danger-soft: rgba(180, 35, 24, 0.1);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.3);
+  --shadow-lg: 0 30px 70px -34px rgba(15, 23, 42, 0.34);
+  --ring: 0 0 0 3px rgba(31, 111, 224, 0.26);
+
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-hover: rgba(255, 255, 255, 0.88);
+  --glass-bg-strong: rgba(255, 255, 255, 0.96);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-border-strong: rgba(15, 23, 42, 0.12);
+  --glass-shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.3);
+  --glass-shadow-soft: 0 14px 34px -26px rgba(15, 23, 42, 0.24);
+
+  --glow-line: rgba(31, 111, 224, 0.16);
+  --glow-soft: rgba(31, 111, 224, 0.07);
+  --glow-strong: rgba(31, 111, 224, 0.16);
+  --glow-halo: rgba(31, 111, 224, 0.1);
+  --glow-shadow: 0 20px 50px -30px rgba(31, 111, 224, 0.3);
+  --glow-rgb: 31, 111, 224;
+
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --card-glow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+
+  --tile: 31, 111, 224;
+  --tile-ink: #1f6fe0;
+  --note-tone: #1f6fe0;
+
+  --page-from: #f8fbff;
+  --page-mid: #f2f6fd;
+  --page-to: #e9f0fa;
+  --shell-from: #ffffff;
+  --shell-mid: #fbfdff;
+  --shell-to: #f4f8fe;
+  --sidebar-from: #ffffff;
+  --sidebar-to: #f8fbff;
+  --topbar-from: #ffffff;
+  --topbar-to: #f6faff;
+  --hero-from: #e8f1ff;
+  --hero-mid: #dbeaff;
+  --hero-to: #cfe2ff;
+
+  --backdrop-rgb: 244, 247, 252;
+}
+/* 2. Theme identity on paper ----------------------------------------------- */
+
+/* Same eight presets, same hues: only the value a hue is used at changes,
+   because a mid-tone neon that reads on #0d1733 disappears on #ffffff. The
+   paper itself stays neutral for every preset - eight tinted pages would make
+   the app feel like eight products - so a preset only re-declares its accent
+   ramp, its hero tint and a barely-there page tint. */
+
+html[data-scheme="light"][data-theme="midnight"] {
+  --accent: #1d4ed8;
+  --accent-strong: #1e3a8a;
+  --accent-rgb: 29, 78, 216;
+  --link: #1d4ed8;
+  --grad-a: #0891b2;
+  --grad-b: #1d4ed8;
+  --grad-c: #3b82f6;
+  --cyan: #0e7490;
+  --blue: #1d4ed8;
+  --violet: #1d4ed8;
+  --pink: #0e7490;
+  --tile: 29, 78, 216;
+  --tile-ink: #1d4ed8;
+  --note-tone: #1d4ed8;
+  --glow-rgb: 29, 78, 216;
+  --hero-from: #e6edff;
+  --hero-mid: #d9e5ff;
+  --hero-to: #cbdaff;
+  --page-from: #f8fafd;
+  --page-mid: #f3f6fc;
+  --page-to: #eaf0f9;
+}
+
+html[data-scheme="light"][data-theme="ocean"] {
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --accent-rgb: 15, 118, 110;
+  --link: #0f766e;
+  --grad-a: #0d9488;
+  --grad-b: #0f766e;
+  --grad-c: #0891b2;
+  --cyan: #0e7490;
+  --blue: #0f766e;
+  --violet: #0e7490;
+  --pink: #0e7490;
+  --tile: 15, 118, 110;
+  --tile-ink: #0f766e;
+  --note-tone: #0f766e;
+  --glow-rgb: 15, 118, 110;
+  --hero-from: #e3f7f3;
+  --hero-mid: #d6f1ec;
+  --hero-to: #c8eae4;
+  --page-from: #f7fdfb;
+  --page-mid: #f1faf7;
+  --page-to: #e6f4f0;
+}
+
+html[data-scheme="light"][data-theme="forest"] {
+  --accent: #15803d;
+  --accent-strong: #166534;
+  --accent-rgb: 21, 128, 61;
+  --link: #15803d;
+  --grad-a: #16a34a;
+  --grad-b: #15803d;
+  --grad-c: #0f766e;
+  --cyan: #0f766e;
+  --blue: #15803d;
+  --violet: #0f766e;
+  --pink: #0e7490;
+  --tile: 21, 128, 61;
+  --tile-ink: #15803d;
+  --note-tone: #15803d;
+  --glow-rgb: 21, 128, 61;
+  --hero-from: #e8f7ec;
+  --hero-mid: #dcf3e2;
+  --hero-to: #cdebd6;
+  --page-from: #f8fdf9;
+  --page-mid: #f2faf4;
+  --page-to: #e8f5ec;
+}
+
+html[data-scheme="light"][data-theme="sunset"] {
+  --accent: #b45309;
+  --accent-strong: #92400e;
+  --accent-rgb: 180, 83, 9;
+  --link: #b45309;
+  --grad-a: #ea580c;
+  --grad-b: #b45309;
+  --grad-c: #be123c;
+  --cyan: #b45309;
+  --blue: #b45309;
+  --violet: #be123c;
+  --pink: #be123c;
+  --flame: #c2410c;
+  --tile: 180, 83, 9;
+  --tile-ink: #b45309;
+  --note-tone: #b45309;
+  --glow-rgb: 180, 83, 9;
+  --hero-from: #fdf3e7;
+  --hero-mid: #fbeadb;
+  --hero-to: #f8e0cd;
+  --page-from: #fffbf7;
+  --page-mid: #fdf6ef;
+  --page-to: #fbeedd;
+}
+html[data-scheme="light"][data-theme="rose"] {
+  --accent: #be123c;
+  --accent-strong: #9f1239;
+  --accent-rgb: 190, 18, 60;
+  --link: #be123c;
+  --grad-a: #e11d48;
+  --grad-b: #be123c;
+  --grad-c: #9d174d;
+  --cyan: #9d174d;
+  --blue: #be123c;
+  --violet: #9d174d;
+  --pink: #be123c;
+  --flame: #be123c;
+  --tile: 190, 18, 60;
+  --tile-ink: #be123c;
+  --note-tone: #be123c;
+  --glow-rgb: 190, 18, 60;
+  --hero-from: #fdeef3;
+  --hero-mid: #fce3eb;
+  --hero-to: #f9d7e2;
+  --page-from: #fffafb;
+  --page-mid: #fdf4f7;
+  --page-to: #fbe9f0;
+}
+
+html[data-scheme="light"][data-theme="slate"] {
+  --accent: #475569;
+  --accent-strong: #334155;
+  --accent-rgb: 71, 85, 105;
+  --link: #334155;
+  --grad-a: #64748b;
+  --grad-b: #475569;
+  --grad-c: #3b82f6;
+  --cyan: #475569;
+  --blue: #334155;
+  --violet: #1f6fe0;
+  --pink: #475569;
+  --tile: 71, 85, 105;
+  --tile-ink: #475569;
+  --note-tone: #475569;
+  --glow-rgb: 71, 85, 105;
+  --hero-from: #f1f5f9;
+  --hero-mid: #e9eff5;
+  --hero-to: #e0e8f0;
+  --page-from: #fbfcfe;
+  --page-mid: #f5f8fb;
+  --page-to: #edf2f7;
+}
+
+html[data-scheme="light"][data-theme="royal"] {
+  --accent: #1e40af;
+  --accent-strong: #1e3a8a;
+  --accent-rgb: 30, 64, 175;
+  --link: #1e40af;
+  --grad-a: #2563eb;
+  --grad-b: #1e40af;
+  --grad-c: #0e7490;
+  --cyan: #0e7490;
+  --blue: #1e40af;
+  --violet: #0e7490;
+  --pink: #0e7490;
+  --tile: 30, 64, 175;
+  --tile-ink: #1e40af;
+  --note-tone: #1e40af;
+  --glow-rgb: 30, 64, 175;
+  --hero-from: #e7edff;
+  --hero-mid: #dbe5ff;
+  --hero-to: #cddcff;
+  --page-from: #f8faff;
+  --page-mid: #f2f6ff;
+  --page-to: #e9f0ff;
+}
+/* 3. Chrome: top bar, rail, floating tiles --------------------------------- */
+
+/* Layer 9 pins the wordmark to solid #f6faff so the mark keeps one ink on the
+   dark bar. On paper that ink *is* the page, so the shell mark returns to text
+   ink and only the "Cloud" half carries the accent. */
+html[data-scheme="light"] .topbar__identity-title {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .topbar__identity-title em {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+  text-shadow: none;
+}
+
+/* Search: a sunken well on a white bar, the reverse of the dark shell. */
+html[data-scheme="light"] .topbar__search {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+html[data-scheme="light"] .topbar__search:focus-within {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+
+html[data-scheme="light"] .topbar__search kbd {
+  border-color: var(--line-strong);
+  background: #ffffff;
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .topbar__bell,
+html[data-scheme="light"] .topbar__gear {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .topbar__bell:hover,
+html[data-scheme="light"] .topbar__gear:hover,
+html[data-scheme="light"] .topbar__gear.is-active {
+  border-color: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .topbar__bell-badge {
+  border-color: #ffffff;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+html[data-scheme="light"] .sidebar__collapse,
+html[data-scheme="light"] .sidebar__close {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .sidebar.is-rail .sidebar__collapse,
+html[data-scheme="light"] .sidebar__collapse:hover,
+html[data-scheme="light"] .sidebar__close:hover {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+/* The hero tiles were dark chips with a pale glyph; on paper they are white
+   chips with a saturated glyph. One hue per file kind, all dark enough to read. */
+html[data-scheme="light"] .dash-float {
+  border-color: var(--line-strong);
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 26px -18px rgba(15, 23, 42, 0.45);
+}
+
+html[data-scheme="light"] .dash-float:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .dash-float--image,
+html[data-scheme="light"] .dash-hero__visual .dash-float--image {
+  border-color: rgba(8, 145, 178, 0.32);
+  background: rgba(8, 145, 178, 0.1);
+  color: #0e7490;
+}
+
+html[data-scheme="light"] .dash-float--audio,
+html[data-scheme="light"] .dash-hero__visual .dash-float--audio {
+  border-color: rgba(31, 111, 224, 0.32);
+  background: rgba(31, 111, 224, 0.1);
+  color: #1f6fe0;
+}
+
+html[data-scheme="light"] .dash-float--pdf {
+  border-color: rgba(180, 83, 9, 0.32);
+  background: rgba(180, 83, 9, 0.1);
+  color: #b45309;
+}
+
+html[data-scheme="light"] .dash-float--video,
+html[data-scheme="light"] .dash-hero__visual .dash-float--video {
+  border-color: rgba(15, 118, 110, 0.32);
+  background: rgba(15, 118, 110, 0.1);
+  color: #0f766e;
+}
+
+html[data-scheme="light"] .dash-float--doc {
+  border-color: rgba(29, 78, 216, 0.32);
+  background: rgba(29, 78, 216, 0.1);
+  color: #1d4ed8;
+}
+/* 4. Card copy and gradient headlines ------------------------------------- */
+
+/* Layer 5 pinned the card name to #edf4fb, a paper-white that vanishes the
+   moment the card is white. Name and meta go back to token ink. */
+html[data-scheme="light"] .item-card__name {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .item-card__meta {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .item-card__controls .icon-btn {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .item-card__controls .icon-btn:hover {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: #ffffff;
+  color: var(--accent);
+}
+
+/* background-clip: text headlines start on #ffffff so they glow on a dark hero.
+   The same ramp on a pale hero is invisible from the first letter, so on paper
+   the gradient runs from deep accent to mid accent instead. */
+html[data-scheme="light"] .dash-hero__title span,
+html[data-scheme="light"] .dash-panels > .dash-hero .dash-hero__title .dash-hero__name,
+html[data-scheme="light"] .dashboard--home .dash-welcome__title span,
+html[data-scheme="light"] .forge-hero__title em {
+  background: linear-gradient(96deg, var(--accent-strong) 0%, var(--accent) 58%, var(--grad-a) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The gold wordmark kept a #ffe9b6 -> #dc9f38 ramp; on white it becomes a solid
+   bronze so it still reads as gold. */
+html[data-scheme="light"] .brand-title em,
+html[data-scheme="light"] .auth-mobile-brand em,
+html[data-scheme="light"] .topbar__brand--mobile em,
+html[data-scheme="light"] .auth__title span {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #a16207;
+  -webkit-text-fill-color: #a16207;
+}
+
+/* 5. Leftover dark literals in the late layers ----------------------------- */
+
+html[data-scheme="light"] .page-head__description {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .page-head__eyebrow {
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .sort-btn {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .sort-btn__value,
+html[data-scheme="light"] .sort-btn__inner .sort-btn__value {
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .forge-select,
+html[data-scheme="light"] .dash-card .forge-select {
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .panel__link,
+html[data-scheme="light"] .dash-card .panel__link {
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .panel__link:hover,
+html[data-scheme="light"] .dash-card .panel__link:hover {
+  color: var(--accent-strong);
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+html[data-scheme="light"] .dash-card .panel__link,
+html[data-scheme="light"] .dash-card .forge-select-btn {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .storage-bar__track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+html[data-scheme="light"] .icon-btn:not(:disabled):hover {
+  border-color: var(--line-strong);
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--text);
+}
+
+html[data-scheme="light"] .chip {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .field__label {
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] kbd,
+html[data-scheme="light"] code {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+/* 6. Sign-in screen -------------------------------------------------------- */
+
+/* The dark login is two glowing glass panels on a night gradient. On paper it
+   is the same split: a white brand sheet on the left, a pale blue panel on the
+   right, and one hairline between them. */
+html[data-scheme="light"] .auth {
+  background:
+    radial-gradient(820px 600px at 6% -8%, rgba(31, 111, 224, 0.1), transparent 64%),
+    radial-gradient(760px 580px at 96% 106%, rgba(8, 145, 178, 0.08), transparent 62%),
+    linear-gradient(160deg, #f8fbff 0%, #eef3fb 60%, #e6edf9 100%);
+}
+
+html[data-scheme="light"] .auth__brand {
+  background:
+    radial-gradient(110% 90% at 0% 0%, rgba(31, 111, 224, 0.09), transparent 62%),
+    radial-gradient(90% 80% at 100% 100%, rgba(8, 145, 178, 0.07), transparent 64%),
+    linear-gradient(160deg, #ffffff 0%, #f5f9ff 62%, #ecf2fb 100%);
+  border-right-color: var(--line);
+}
+
+html[data-scheme="light"] .auth__panel {
+  background: radial-gradient(80% 70% at 100% 0%, rgba(31, 111, 224, 0.08), transparent 62%), transparent;
+}
+
+html[data-scheme="light"] .auth__eyebrow {
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .auth__title {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+}
+
+html[data-scheme="light"] .auth__lede {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .auth__points li {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .auth__points li svg {
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .auth__points li strong {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .auth__foot {
+  border-top-color: var(--line);
+  color: var(--muted);
+}
+
+/* Orbit art: the ring and the tiles were light strokes on night; on paper the
+   ring takes the accent line colour and the tiles become white chips. */
+html[data-scheme="light"] .auth__orbit {
+  border-color: rgba(31, 111, 224, 0.22);
+  box-shadow: 0 0 40px rgba(31, 111, 224, 0.08);
+}
+
+html[data-scheme="light"] .auth-float {
+  border-color: var(--line-strong);
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 14px 26px -18px rgba(15, 23, 42, 0.4);
+}
+
+html[data-scheme="light"] .auth-card {
+  border-color: var(--line);
+  background: #ffffff;
+  box-shadow: 0 30px 70px -42px rgba(15, 23, 42, 0.4);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-scheme="light"] .auth-card__title {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .auth-card__sub {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .auth-card__badge {
+  border-color: rgba(var(--accent-rgb), 0.28);
+  background: rgba(var(--accent-rgb), 0.09);
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .auth-card .input {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+html[data-scheme="light"] .auth-card .input:focus {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+
+html[data-scheme="light"] .auth__hint {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .auth__error {
+  border-color: rgba(180, 35, 24, 0.28);
+  background: rgba(180, 35, 24, 0.07);
+  color: var(--danger);
+}
+
+html[data-scheme="light"] .auth-mobile-brand strong {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .auth-mobile-brand small {
+  color: var(--muted);
+}
+/* 7. Settings ------------------------------------------------------------- */
+
+/* The dropdown rows painted their own near-white ink (#dceafb) on a dark body;
+   that ink is invisible on a white panel, and the section heads used #e6f1ff
+   with a #8196ae sub-line. Both go back to token ink here. */
+html[data-scheme="light"] .settings-subsection {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .settings-subsection__head h3 {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .settings-subsection__head h3 svg {
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .settings-subsection__head p {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .settings-dropdown__toggle {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .settings-dropdown__toggle:hover {
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+html[data-scheme="light"] .settings-dropdown__copy small {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .settings-dropdown__icon {
+  border-color: rgba(var(--accent-rgb), 0.22);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+
+/* Identity banner: was a blue-lit dark plate, now a soft blue-tinted card. */
+html[data-scheme="light"] .settings-identity {
+  border-color: var(--line);
+  background:
+    radial-gradient(80% 150% at 0% 0%, rgba(var(--accent-rgb), 0.1), transparent 56%),
+    linear-gradient(150deg, #ffffff, #f4f8ff);
+}
+
+html[data-scheme="light"] .settings-identity__copy h2 {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .settings-identity__copy p {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .badge {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .badge--accent {
+  border-color: rgba(var(--accent-rgb), 0.3);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .badge--ok {
+  border-color: rgba(4, 120, 87, 0.3);
+  background: rgba(4, 120, 87, 0.1);
+  color: #047857;
+}
+
+html[data-scheme="light"] .badge--warn {
+  border-color: rgba(161, 98, 7, 0.32);
+  background: rgba(161, 98, 7, 0.1);
+  color: #a16207;
+}
+
+html[data-scheme="light"] .session-row {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .session-row.is-current {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+html[data-scheme="light"] .session-row__icon {
+  border-color: var(--line);
+  background: #ffffff;
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .session-row.is-current .session-row__icon {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .about-grid > div {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .option-card {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .option-card:hover {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: #ffffff;
+}
+
+/* Restate the on-state compound: .option-card.is-active outranks a plain
+   descendant selector, so the light wash has to name the state itself. */
+html[data-scheme="light"] .option-card.is-active {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.09);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.16);
+}
+
+html[data-scheme="light"] .option-card.is-active .option-card__text {
+  color: var(--muted);
+}
+/* 8. Accent fills and file-kind inks ---------------------------------------- */
+
+/* Layer 9 pins every primary button to #2f8dff, which carries a white label at
+   roughly 3:1 - fine as a highlight on black, thin as a button on white. Light
+   buttons use the accent itself, so the label clears AA. */
+html[data-scheme="light"] .btn--primary,
+html[data-scheme="light"] .dash-hero .btn--primary,
+html[data-scheme="light"] .auth-card .btn--primary,
+html[data-scheme="light"] .library-hero__actions .btn--primary {
+  background-color: var(--accent);
+  background-image: none;
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 12px 24px -20px rgba(var(--accent-rgb), 0.9);
+}
+
+html[data-scheme="light"] .btn--primary:not(:disabled):hover,
+html[data-scheme="light"] .dash-hero .btn--primary:not(:disabled):hover,
+html[data-scheme="light"] .auth-card .btn--primary:not(:disabled):hover,
+html[data-scheme="light"] .library-hero__actions .btn--primary:not(:disabled):hover {
+  background-color: var(--accent-strong);
+  color: #ffffff;
+}
+
+html[data-scheme="light"] .btn--primary:not(:disabled):active {
+  background-color: var(--accent-strong);
+}
+
+/* File-kind tiles: the dark theme tints a dark chip; on paper the chip is white
+   and the glyph carries the category colour at full strength. */
+html[data-scheme="light"] .file-kind {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .file-kind--folder {
+  border-color: rgba(180, 83, 9, 0.26);
+  background: rgba(180, 83, 9, 0.08);
+  color: #b45309;
+}
+
+html[data-scheme="light"] .file-kind--image {
+  border-color: rgba(8, 145, 178, 0.26);
+  background: rgba(8, 145, 178, 0.08);
+  color: #0e7490;
+}
+
+html[data-scheme="light"] .file-kind--video {
+  border-color: rgba(15, 118, 110, 0.26);
+  background: rgba(15, 118, 110, 0.08);
+  color: #0f766e;
+}
+
+html[data-scheme="light"] .file-kind--audio {
+  border-color: rgba(31, 111, 224, 0.26);
+  background: rgba(31, 111, 224, 0.08);
+  color: #1f6fe0;
+}
+
+html[data-scheme="light"] .file-kind--pdf {
+  border-color: rgba(190, 18, 60, 0.26);
+  background: rgba(190, 18, 60, 0.08);
+  color: #be123c;
+}
+
+html[data-scheme="light"] .file-kind--doc {
+  border-color: rgba(29, 78, 216, 0.26);
+  background: rgba(29, 78, 216, 0.08);
+  color: #1d4ed8;
+}
+
+html[data-scheme="light"] .file-kind--archive,
+html[data-scheme="light"] .file-kind--other {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+/* 9. Notepad --------------------------------------------------------------- */
+
+/* The notepad is a dark IDE-like surface: a near-black editor, a recessed
+   toolbar, a dark status strip and pale mono ink. On paper it is a white sheet
+   with a grey toolbar, keeping the same split/pane layout. */
+html[data-scheme="light"] .notes-hero {
+  border-color: rgba(var(--accent-rgb), 0.2);
+  background:
+    radial-gradient(420px 220px at 92% 4%, rgba(8, 145, 178, 0.1), transparent 62%),
+    linear-gradient(140deg, #ffffff 0%, #f4f8ff 100%);
+}
+
+html[data-scheme="light"] .notes-hero__title {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .notes-hero__eyebrow {
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .notes-hero__meta {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-editor {
+  border-color: var(--line);
+  background: #ffffff;
+}
+
+html[data-scheme="light"] .notes-list {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .notes-search {
+  border-color: var(--line-strong);
+  background: #ffffff;
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-search:focus-within {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+html[data-scheme="light"] .notes-search input {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .notes-search input::placeholder {
+  color: var(--faint);
+}
+
+html[data-scheme="light"] .notes-list__item {
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .notes-list__item:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+html[data-scheme="light"] .notes-list__item.is-active {
+  border-color: rgba(var(--accent-rgb), 0.28);
+  background: rgba(var(--accent-rgb), 0.09);
+  color: var(--text);
+}
+
+html[data-scheme="light"] .notes-list__title {
+  color: inherit;
+}
+
+html[data-scheme="light"] .notes-list__snippet {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-toolbar {
+  border-bottom-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .notes-modes {
+  border-color: var(--line);
+  background: var(--surface-3);
+}
+
+html[data-scheme="light"] .notes-mode {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-mode.is-active {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+html[data-scheme="light"] .notes-textarea {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .notes-textarea::placeholder {
+  color: var(--faint);
+}
+
+html[data-scheme="light"] .notes-preview {
+  color: var(--text-2);
+  background: #ffffff;
+}
+
+html[data-scheme="light"] .notes-status {
+  border-top-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-status__state.is-saved {
+  color: var(--ok);
+}
+
+html[data-scheme="light"] .notes-status__stats,
+html[data-scheme="light"] .notes-status__time {
+  color: var(--muted);
+}
+/* 10. Locker --------------------------------------------------------------- */
+
+/* The locker is the amber corner of the app: a warm hero, a warm gate card and
+   an amber glyph. It keeps that identity on paper with a #b45309 ink. */
+html[data-scheme="light"] .locker-hero {
+  border-color: rgba(180, 83, 9, 0.24);
+  background:
+    radial-gradient(360px 200px at 96% 6%, rgba(180, 83, 9, 0.12), transparent 62%),
+    linear-gradient(140deg, #ffffff 0%, #fdf6ec 100%);
+}
+
+html[data-scheme="light"] .locker-hero__title {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .locker-hero__eyebrow {
+  color: #b45309;
+}
+
+html[data-scheme="light"] .locker-hero__meta {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .locker-hero__icon {
+  border-color: rgba(180, 83, 9, 0.28);
+  background: rgba(180, 83, 9, 0.1);
+  color: #b45309;
+}
+
+html[data-scheme="light"] .locker-gate {
+  border-color: rgba(180, 83, 9, 0.2);
+  background:
+    radial-gradient(60% 80% at 50% 0%, rgba(180, 83, 9, 0.08), transparent 70%),
+    var(--surface);
+}
+
+html[data-scheme="light"] .locker-gate h2 {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .locker-gate p {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .locker-gate__icon {
+  border-color: rgba(180, 83, 9, 0.28);
+  background: rgba(180, 83, 9, 0.1);
+  color: #b45309;
+}
+
+/* 11. Notices, trash and the danger button -------------------------------- */
+
+html[data-scheme="light"] .notice {
+  border-color: rgba(161, 98, 7, 0.28);
+  background: rgba(161, 98, 7, 0.07);
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+html[data-scheme="light"] .notice p {
+  color: var(--text-2);
+}
+
+html[data-scheme="light"] .btn--danger {
+  border-color: transparent;
+  background: var(--danger);
+  background-image: none;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+html[data-scheme="light"] .btn--danger:not(:disabled):hover {
+  background: #9a1c13;
+  color: #ffffff;
+}
+
+html[data-scheme="light"] .trash-row {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .trash-row__meta {
+  color: var(--muted);
+}
+
+/* 12. Small ink fixes ------------------------------------------------------ */
+
+html[data-scheme="light"] .settings-dropdown__copy strong {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .settings-identity__copy small {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .option-card__text {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .option-card.is-active .option-card__title {
+  color: var(--text);
+}
+/* 13. Inputs that carry their own dark ink --------------------------------- */
+
+/* The note title is an input, so the contrast sweep (which only reads element
+   text nodes) cannot see it. It kept #f3f9ff from the dark editor. */
+html[data-scheme="light"] .notes-title {
+  color: var(--text);
+}
+
+html[data-scheme="light"] .notes-title::placeholder {
+  color: var(--faint);
+}
+
+html[data-scheme="light"] .notes-list__empty,
+html[data-scheme="light"] .notes-preview__empty,
+html[data-scheme="light"] .notes-status__dot {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-editor__empty-icon {
+  color: var(--accent);
+  opacity: 0.55;
+}
+
+html[data-scheme="light"] .notes-editor__head {
+  border-bottom-color: var(--line);
+  background: var(--surface-2);
+}
+
+html[data-scheme="light"] .notes-colors .notes-color {
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+html[data-scheme="light"] .notes-toolbar__group button {
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .notes-toolbar__group button:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text);
+}
+/* 14. Quick theme toggle in the top bar ------------------------------------ */
+
+/* The light/dark button borrows the bell's pill so the action row reads as one
+   set of controls in both schemes. */
+html[data-scheme="light"] .topbar__theme {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+html[data-scheme="light"] .topbar__theme:hover {
+  border-color: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+
+html[data-scheme="light"] .topbar__actions-divider {
+  background: var(--line-strong);
+}
+/* 15. Quick toggle shape ---------------------------------------------------- */
+
+/* The toggle is new, so it needs a dark shape of its own (the light layer above
+   re-skins it). It copies the bell pill so the action row stays one set. */
+.topbar__theme {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-2);
+}
+
+.topbar__theme:hover {
+  border-color: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .topbar__theme {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ==========================================================================
+   Route chunks
+   --------------------------------------------------------------------------
+   App.jsx loads every page as its own chunk, so the shell can paint before the
+   page code arrives. This is the placeholder that fills the content area while
+   the chunk is still on its way (usually a few milliseconds on loopback, a
+   little longer over the tailnet).
+   ========================================================================== */
+
+.page-loading {
+  display: grid;
+  place-items: center;
+  min-height: 45vh;
+  padding: 40px 0;
+}
+

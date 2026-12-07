@@ -27,6 +27,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
+import { connectedServer, isAndroidShell, openServerPicker } from '../lib/shell.js';
 import { formatBytes, formatDateTime, formatRelative, pluralize } from '../lib/format.js';
 import { prepareAvatar } from '../lib/images.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -82,6 +83,10 @@ export function Settings() {
   const { notifyChanged } = useRefresh();
   const toast = useToast();
   const isAdmin = user?.role === 'admin';
+  // The Android build ships a connect screen that stores the server address; only
+  // that shell can change it, so the section below is phone-app only.
+  const androidShell = isAndroidShell();
+  const serverOrigin = connectedServer();
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -1029,6 +1034,31 @@ export function Settings() {
             <p className="panel__empty">Could not load runtime details.</p>
           )}
         </SettingsSection>
+
+        {androidShell && (
+          <SettingsSection
+            icon={Smartphone}
+            title="Phone app server"
+            summary="The Personal Cloud this app opens when you launch it."
+            badge={<span className="badge badge--accent">Android app</span>}
+          >
+            <div className="settings-subsection">
+              <div className="settings-subsection__head">
+                <h3>
+                  <Server size={14} /> Server address
+                </h3>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={openServerPicker}>
+                  <RefreshCw size={14} /> Change address
+                </button>
+              </div>
+              <p className="field__hint">
+                This app is connected to <code>{serverOrigin}</code>. Changing the address takes you back to the connect
+                screen where the new server is entered and remembered for the next launch - sign in again afterwards,
+                because sessions belong to the server you were connected to.
+              </p>
+            </div>
+          </SettingsSection>
+        )}
       </div>
 
       <FolderPickerDialog

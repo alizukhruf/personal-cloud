@@ -4,15 +4,24 @@ import {
   ImagePlus,
   Layers,
   Loader2,
+  Monitor,
+  Moon,
   Palette,
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import { useAppearance } from '../context/AppearanceContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { ACCENT_PRESETS, BACKGROUND_MODES, THEME_PRESETS, DEFAULT_APPEARANCE } from '../lib/appearance.js';
+import {
+  ACCENT_PRESETS,
+  BACKGROUND_MODES,
+  DEFAULT_APPEARANCE,
+  SCHEME_MODES,
+  THEME_PRESETS,
+} from '../lib/appearance.js';
 import { prepareBackgroundImage } from '../lib/images.js';
 
 const SAVE_DELAY = 450;
@@ -170,6 +179,39 @@ export function AppearanceStudio() {
           })}
         </div>
         <p className="studio__hint">Themes repaint the whole app: panels, sidebar, buttons and highlights.</p>
+      </div>
+
+      <div className="studio__block">
+        <div className="studio__head">
+          {appearance.scheme === 'light' ? (
+            <Sun size={16} />
+          ) : appearance.scheme === 'system' ? (
+            <Monitor size={16} />
+          ) : (
+            <Moon size={16} />
+          )}
+          <span className="studio__label">Light or dark</span>
+        </div>
+        <div className="studio-modes" role="radiogroup" aria-label="Light or dark">
+          {SCHEME_MODES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={appearance.scheme === option.value}
+              title={option.hint}
+              className={`studio-mode ${appearance.scheme === option.value ? 'is-active' : ''}`}
+              onClick={() => {
+                if (appearance.scheme !== option.value) commit({ scheme: option.value });
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="studio__hint">
+          Every theme is drawn twice — on near-black and on paper. System follows your device.
+        </p>
       </div>
 
       <div className="studio__block">

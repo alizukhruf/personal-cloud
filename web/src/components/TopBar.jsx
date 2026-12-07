@@ -1,8 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bell, ChevronDown, HardDrive, LogOut, Menu, Search, Settings, Sparkles, Trash2 } from 'lucide-react';
+import {
+  Bell,
+  ChevronDown,
+  HardDrive,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  Settings,
+  Sparkles,
+  Sun,
+  Trash2,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useAppearance } from '../context/AppearanceContext.jsx';
 import { useRefresh } from '../context/RefreshContext.jsx';
+import { resolveScheme } from '../lib/appearance.js';
 import { api } from '../lib/api.js';
 import { formatBytes } from '../lib/format.js';
 import { Avatar } from './Avatar.jsx';
@@ -11,6 +25,7 @@ import { Menu as DropMenu } from './Menu.jsx';
 
 export function TopBar({ onOpenSidebar }) {
   const { user, logout } = useAuth();
+  const { appearance, save } = useAppearance();
   const { version } = useRefresh();
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,6 +33,7 @@ export function TopBar({ onOpenSidebar }) {
   const [query, setQuery] = useState(params.get('q') || '');
   const [stats, setStats] = useState(null);
   const inputRef = useRef(null);
+  const isLight = resolveScheme(appearance.scheme) === 'light';
 
   useEffect(() => {
     if (location.pathname === '/search') setQuery(params.get('q') || '');
@@ -105,6 +121,20 @@ export function TopBar({ onOpenSidebar }) {
       </form>
 
       <div className="topbar__actions">
+        <button
+          type="button"
+          className="icon-btn topbar__theme"
+          onClick={() => {
+            save({ scheme: isLight ? 'dark' : 'light' }).catch(() => {
+              /* the optimistic paint already flipped; a failed save keeps the screen usable */
+            });
+          }}
+          aria-label={isLight ? 'Switch to the dark theme' : 'Switch to the light theme'}
+          title={isLight ? 'Switch to the dark theme' : 'Switch to the light theme'}
+        >
+          {isLight ? <Moon size={19} /> : <Sun size={19} />}
+        </button>
+
         <DropMenu
           label="Notifications"
           buttonClassName="icon-btn topbar__bell"

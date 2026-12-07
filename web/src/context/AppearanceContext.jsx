@@ -6,6 +6,7 @@ import {
   backgroundLayer,
   normalizeAppearance,
   readCachedAppearance,
+  watchScheme,
   writeCachedAppearance,
 } from '../lib/appearance.js';
 
@@ -26,7 +27,7 @@ function AppBackground() {
           inset: layer.blur ? `${layer.blur * 2}px` : '0',
         }}
       />
-      <span className="app-backdrop__dim" style={{ background: `rgba(4, 9, 20, ${layer.dim})` }} />
+      <span className="app-backdrop__dim" style={{ background: `rgba(var(--backdrop-rgb, 4, 9, 20), ${layer.dim})` }} />
     </div>
   );
 }
@@ -63,6 +64,9 @@ export function AppearanceProvider({ children }) {
   useLayoutEffect(() => {
     applyAppearance(appearance);
   }, [appearance]);
+
+  // `system` follows the OS: repaint when the operating system flips scheme.
+  useEffect(() => watchScheme(appearance.scheme, () => applyAppearance(appearanceRef.current)), [appearance.scheme]);
 
   /** Change the look right away without touching the server. */
   const preview = useCallback(

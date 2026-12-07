@@ -9,6 +9,9 @@
 
 export const APPEARANCE_THEMES = ['aurora', 'midnight', 'ocean', 'forest', 'sunset', 'rose', 'slate', 'royal'];
 
+/** Dark or light paper; `system` follows the operating system at paint time. */
+export const APPEARANCE_SCHEMES = ['dark', 'light', 'system'];
+
 export const BACKGROUND_MODES = ['theme', 'solid', 'gradient', 'image'];
 export const HERO_STYLES = ['transparent', 'tint'];
 
@@ -20,6 +23,7 @@ const HEX_RE = /^#[0-9a-f]{6}$/i;
 
 export const DEFAULT_APPEARANCE = Object.freeze({
   theme: 'aurora',
+  scheme: 'dark',
   accent: '',
   backgroundMode: 'theme',
   backgroundSolid: '#101c38',
@@ -68,6 +72,7 @@ export function normalizeAppearance(raw) {
   const source = raw && typeof raw === 'object' ? raw : {};
   return {
     theme: APPEARANCE_THEMES.includes(source.theme) ? source.theme : DEFAULT_APPEARANCE.theme,
+    scheme: APPEARANCE_SCHEMES.includes(source.scheme) ? source.scheme : DEFAULT_APPEARANCE.scheme,
     accent: HEX_RE.test(text(source.accent, 7)) ? text(source.accent, 7).toLowerCase() : '',
     backgroundMode: BACKGROUND_MODES.includes(source.backgroundMode)
       ? source.backgroundMode

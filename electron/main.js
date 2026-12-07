@@ -5,7 +5,19 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn, spawnSync, execFile } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { app, BrowserWindow, Menu, Tray, shell, ipcMain, dialog, nativeImage, Notification, clipboard } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  shell,
+  ipcMain,
+  dialog,
+  nativeImage,
+  nativeTheme,
+  Notification,
+  clipboard,
+} from 'electron';
 import { createControllerClient } from './controller-client.js';
 
 const APP_PORT = 3000;
@@ -15,6 +27,22 @@ const CONTROLLER_START_TIMEOUT_MS = 20_000;
 const LOG_ROTATE_BYTES = 5 * 1024 * 1024;
 const TAILSCALE_DOWNLOAD_URL = 'https://tailscale.com/download/windows';
 const MIN_FREE_SPACE_BYTES = 100 * 1024 * 1024;
+
+/* Window chrome before the page paints. The web app's own Light/Dark choice is
+   separate and wins once it loads; this only stops a white flash on a dark
+   desktop (and a black flash on a light one). */
+const WINDOW_BACKGROUND = { dark: '#0b1424', light: '#f4f7fc' };
+
+function windowBackground() {
+  return nativeTheme.shouldUseDarkColors ? WINDOW_BACKGROUND.dark : WINDOW_BACKGROUND.light;
+}
+
+function applyWindowBackgroundToAll() {
+  const colour = windowBackground();
+  for (const win of [mainWindow, setupWindow]) {
+    if (win && !win.isDestroyed()) win.setBackgroundColor(colour);
+  }
+}
 
 app.setName('Personal Cloud');
 app.setAppUserModelId('com.personalcloud.desktop');
@@ -1173,7 +1201,7 @@ function createMainWindow({ show = false } = {}) {
     minHeight: 680,
     show: false,
     title: 'Personal Cloud',
-    backgroundColor: '#0b1424',
+    backgroundColor: windowBackground(),
     autoHideMenuBar: true,
     icon: appIconPath() || undefined,
     webPreferences: {
@@ -1279,7 +1307,7 @@ function createSetupWindow() {
     minHeight: 660,
     show: false,
     title: 'Personal Cloud Setup',
-    backgroundColor: '#0b1424',
+    backgroundColor: windowBackground(),
     autoHideMenuBar: true,
     resizable: true,
     maximizable: false,
@@ -1699,6 +1727,8 @@ if (!hasSingleInstanceLock) {
   app.whenReady().then(async () => {
     ensureDirectory(userDataDir);
     ensureDirectory(logsDir);
+    // Keep the pre-paint chrome in step when the OS flips Light/Dark.
+    nativeTheme.on('updated', applyWindowBackgroundToAll);
     logInfo(
       `Personal Cloud ${app.getVersion()} starting (Electron ${process.versions.electron}, packaged=${app.isPackaged}).`,
     );

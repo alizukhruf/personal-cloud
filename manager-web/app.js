@@ -498,4 +498,55 @@ async function boot() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', boot);
+/* Theme ------------------------------------------------------------------ */
+
+/**
+ * The manager is its own window with its own storage, so it keeps its own
+ * choice. `system` follows the OS and repaints when the OS flips; an explicit
+ * Light or Dark wins until the user changes it again.
+ */
+const THEME_KEY = 'pc.manager.theme';
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
+
+function storedTheme() {
+  try {
+    return window.localStorage.getItem(THEME_KEY) || 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+function paintTheme(theme) {
+  const resolved =
+    theme === 'light' || theme === 'dark' ? theme : window.matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.style.colorScheme = resolved;
+  const button = document.getElementById('theme-toggle');
+  if (button) {
+    const next = resolved === 'light' ? 'dark' : 'light';
+    button.textContent = resolved === 'light' ? 'Dark mode' : 'Light mode';
+    button.title = `Switch to the ${next} theme`;
+    button.setAttribute('aria-label', `Switch to the ${next} theme`);
+  }
+}
+
+function initTheme() {
+  paintTheme(storedTheme());
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    try {
+      window.localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* private mode: the choice simply does not persist */
+    }
+    paintTheme(next);
+  });
+  window.matchMedia(LIGHT_QUERY).addEventListener('change', () => {
+    if (storedTheme() === 'system') paintTheme('system');
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  boot();
+});

@@ -4,6 +4,15 @@ import { formatBytes, formatNumber } from '../lib/format.js';
 const REDUCED_MOTION =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
+/*
+ * Every count-up owns a requestAnimationFrame loop that re-renders its own
+ * component on each frame. A handful of those (the dashboard totals) is cheap;
+ * a whole page of them is not, so only a few animate at a time and anything
+ * beyond the budget renders its final value straight away.
+ */
+const MAX_ANIMATED = 6;
+let animating = 0;
+
 /**
  * Counts from 0 to `value` every time the component mounts or the value changes.
  * Page switches remount the pages, so dashboard/library numbers animate on
@@ -11,14 +20,15 @@ const REDUCED_MOTION =
  */
 export function useCountUp(value, duration = 850) {
   const target = Number(value) || 0;
-  const [display, setDisplay] = useState(() => (REDUCED_MOTION ? target : 0));
+  const [display, setDisplay] = useState(() => (REDUCED_MOTION || animating >= MAX_ANIMATED ? target : 0));
 
   useEffect(() => {
-    if (REDUCED_MOTION) {
+    if (REDUCED_MOTION || animating >= MAX_ANIMATED) {
       setDisplay(target);
       return undefined;
     }
 
+    animating += 1;
     let frame = 0;
     const started = performance.now();
     const tick = (now) => {
@@ -31,7 +41,10 @@ export function useCountUp(value, duration = 850) {
 
     setDisplay(0);
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      animating -= 1;
+    };
   }, [target, duration]);
 
   return display;

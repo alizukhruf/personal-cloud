@@ -82,8 +82,20 @@ export const BACKGROUND_MODES = [
   { value: 'image', label: 'Image', hint: 'Your own wallpaper behind the interface.' },
 ];
 
+/**
+ * Light or dark. Every theme preset ships both schemes: the preset decides the
+ * hue ramp, the scheme decides whether the surfaces are painted dark or on
+ * paper. `system` follows the operating system and re-applies when it changes.
+ */
+export const SCHEME_MODES = [
+  { value: 'dark', label: 'Dark', hint: 'The near-black workspace.' },
+  { value: 'light', label: 'Light', hint: 'Bright surfaces for daylight.' },
+  { value: 'system', label: 'System', hint: 'Follow the operating system.' },
+];
+
 export const DEFAULT_APPEARANCE = Object.freeze({
   theme: 'aurora',
+  scheme: 'dark',
   accent: '',
   backgroundMode: 'theme',
   backgroundSolid: '#101c38',
@@ -102,10 +114,12 @@ export const DEFAULT_APPEARANCE = Object.freeze({
 });
 
 const THEME_IDS = THEME_PRESETS.map((theme) => theme.id);
+const SCHEME_IDS = SCHEME_MODES.map((scheme) => scheme.value);
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 const IMAGE_RE = /^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/=\s]+$/i;
 const IMAGE_MAX_LENGTH = 900_000;
 const STORAGE_KEY = 'pc.appearance';
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
 function clampInt(value, min, max, fallback) {
   const number = Math.round(Number(value));
@@ -129,6 +143,7 @@ export function normalizeAppearance(raw) {
   const validImage = image && image.length <= IMAGE_MAX_LENGTH && IMAGE_RE.test(image) ? image : '';
   return {
     theme: THEME_IDS.includes(source.theme) ? source.theme : DEFAULT_APPEARANCE.theme,
+    scheme: SCHEME_IDS.includes(source.scheme) ? source.scheme : DEFAULT_APPEARANCE.scheme,
     accent: HEX_RE.test(shortText(source.accent, 7)) ? shortText(source.accent, 7).toLowerCase() : '',
     backgroundMode: BACKGROUND_MODES.some((mode) => mode.value === source.backgroundMode)
       ? source.backgroundMode
@@ -214,18 +229,48 @@ const ACCENT_PROPERTIES = [
   '--grad-c',
 ];
 
+/** The scheme that is actually painted right now (`system` is resolved here). */
+export function resolveScheme(scheme) {
+  if (scheme === 'light') return 'light';
+  if (scheme === 'system' && typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark';
+  }
+  return 'dark';
+}
+
+/**
+ * Re-run `onChange` when the operating system flips between light and dark.
+ * Returns an unsubscribe function; a no-op unless the stored scheme is
+ * `system`.
+ */
+export function watchScheme(scheme, onChange) {
+  if (scheme !== 'system' || typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const query = window.matchMedia(LIGHT_QUERY);
+  const handler = () => onChange(resolveScheme('system'));
+  query.addEventListener('change', handler);
+  return () => query.removeEventListener('change', handler);
+}
+
 /**
  * Push the appearance onto <html> and <body>. Theme colours themselves come
  * from the `[data-theme]` blocks in theme.css; only the user overrides (accent,
  * radius, text size, page background) are written inline, and inline values are
  * removed again when the user returns to the theme default.
+ *
+ * `data-scheme` is the one attribute the light layer keys off. A custom accent
+ * is re-tinted for paper: on white the preset blues and ambers are too light to
+ * carry white label text, so the light scheme mixes the same hue towards black.
  */
 export function applyAppearance(appearance) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const body = document.body;
+  const scheme = resolveScheme(appearance.scheme);
+  const light = scheme === 'light';
 
   root.dataset.theme = appearance.theme;
+  root.dataset.scheme = scheme;
+  root.style.colorScheme = scheme;
   root.dataset.hero = appearance.heroStyle;
   root.dataset.glass = appearance.glass ? 'true' : 'false';
   root.dataset.ambient = appearance.ambient ? 'true' : 'false';
@@ -236,16 +281,17 @@ export function applyAppearance(appearance) {
   root.style.setProperty('--ui-font-scale', String(appearance.fontScale / 100));
 
   if (appearance.accent) {
-    root.style.setProperty('--accent', appearance.accent);
-    root.style.setProperty('--accent-strong', mixHex(appearance.accent, '#000000', 0.2));
-    root.style.setProperty('--accent-soft', rgba(appearance.accent, 0.26));
-    root.style.setProperty('--accent-rgb', rgbTriple(appearance.accent));
-    root.style.setProperty('--link', mixHex(appearance.accent, '#ffffff', 0.52));
-    root.style.setProperty('--grad-a', mixHex(appearance.accent, '#ffffff', 0.3));
-    root.style.setProperty('--grad-b', appearance.accent);
+    const accent = light ? mixHex(appearance.accent, '#000000', 0.24) : appearance.accent;
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--accent-strong', mixHex(accent, '#000000', light ? 0.28 : 0.2));
+    root.style.setProperty('--accent-soft', rgba(accent, light ? 0.14 : 0.26));
+    root.style.setProperty('--accent-rgb', rgbTriple(accent));
+    root.style.setProperty('--link', light ? mixHex(accent, '#000000', 0.16) : mixHex(accent, '#ffffff', 0.52));
+    root.style.setProperty('--grad-a', mixHex(accent, light ? '#000000' : '#ffffff', light ? 0.16 : 0.3));
+    root.style.setProperty('--grad-b', accent);
     // The custom accent owns the whole ramp: the third leg cools towards cyan
     // instead of falling back to the theme's own (blue) end stop.
-    root.style.setProperty('--grad-c', mixHex(appearance.accent, '#22d3ee', 0.45));
+    root.style.setProperty('--grad-c', mixHex(accent, light ? '#0e7490' : '#22d3ee', 0.45));
   } else {
     for (const property of ACCENT_PROPERTIES) root.style.removeProperty(property);
   }
@@ -267,8 +313,8 @@ export function applyAppearance(appearance) {
       body.style.backgroundAttachment = 'fixed';
     } else if (appearance.backgroundMode === 'image' && appearance.backgroundImage) {
       // The wallpaper itself is a fixed layer rendered by <AppBackground>, so
-      // the body only needs a dark base colour behind it.
-      body.style.backgroundColor = '#060b14';
+      // the body only needs a base colour behind it.
+      body.style.backgroundColor = light ? '#eef3fb' : '#060b14';
       body.style.backgroundImage = 'none';
     }
   }

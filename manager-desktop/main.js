@@ -23,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { app, BrowserWindow, Menu, Notification, Tray, dialog, nativeImage, shell } from 'electron';
+import { app, BrowserWindow, Menu, Notification, Tray, dialog, nativeImage, nativeTheme, shell } from 'electron';
 import { createControllerClient } from '../electron/controller-client.js';
 
 const CONTROLLER_START_TIMEOUT_MS = 20_000;
@@ -411,7 +411,7 @@ function createWindow() {
     minHeight: 640,
     show: false,
     title: 'Personal Cloud Server Manager',
-    backgroundColor: '#070b13',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#070b13' : '#f4f7fc',
     autoHideMenuBar: true,
     resizable: true,
     icon: appIconPath() || undefined,
@@ -667,6 +667,14 @@ if (!hasSingleInstanceLock) {
   app.whenReady().then(async () => {
     ensureDirectory(sharedLogsDir);
     ensureDirectory(managerDataDir);
+    // Match the window chrome if the OS flips Light/Dark while the app is open.
+    nativeTheme.on('updated', () => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) {
+          win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#070b13' : '#f4f7fc');
+        }
+      }
+    });
     logInfo(
       `Personal Cloud Server Manager ${appVersion()} starting (Electron ${process.versions.electron}, packaged=${app.isPackaged}).`,
     );

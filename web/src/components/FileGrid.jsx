@@ -1,10 +1,20 @@
 import { Fragment } from 'react';
 import { Check, Star } from 'lucide-react';
 import { api } from '../lib/api.js';
-import { formatDate, typeLabel } from '../lib/format.js';
-import { AnimatedBytes, AnimatedPlural } from './AnimatedNumber.jsx';
+import { formatBytes, formatDate, pluralize, typeLabel } from '../lib/format.js';
 import { FileThumb } from './FileKindIcon.jsx';
 import { Menu } from './Menu.jsx';
+
+/*
+ * File metadata is formatted, never counted up. A 200 item folder used to start
+ * a requestAnimationFrame count-up for the size and the item count of every
+ * row - hundreds of loops re-rendering 60 times a second - which is what made
+ * opening and scrolling a big folder feel heavy. The dashboard still animates:
+ * it only shows a handful of numbers.
+ */
+function sizeText(item) {
+  return item.type === 'folder' ? pluralize(item.itemCount || 0, 'item') : formatBytes(item.size);
+}
 
 export function SelectBox({ checked, onChange, label }) {
   return (
@@ -97,9 +107,7 @@ export function FileGrid({
             <Fragment key={group.key}>
               <div className="file-group__head" role="row">
                 <span className="file-group__label">{group.label}</span>
-                <span className="file-group__count">
-                  <AnimatedPlural count={group.items.length} singular="file" duration={600} />
-                </span>
+                <span className="file-group__count">{pluralize(group.items.length, 'file')}</span>
               </div>
               {renderRows(group.items)}
             </Fragment>
@@ -116,7 +124,7 @@ export function FileGrid({
           <section className="file-group" key={group.key}>
             <h3 className="file-group__title">
               <span>{group.label}</span>
-              <AnimatedPlural count={group.items.length} singular="file" duration={600} />
+              {pluralize(group.items.length, 'file')}
             </h3>
             <div className="file-grid">
               {renderCards(
@@ -162,7 +170,7 @@ function FileCard({ item, index = 0, selected, onSelect, onOpen, menuItems, sele
       <div className="item-card__visual">
         {item.type === 'file' && item.kind === 'image' && item.canPreview ? (
           <span className="item-card__preview">
-            <img src={api.previewUrl(item.id, previewToken)} alt="" loading="lazy" draggable="false" />
+            <img src={api.previewUrl(item.id, previewToken)} alt="" loading="lazy" decoding="async" draggable="false" />
           </span>
         ) : (
           <FileThumb item={item} size={item.type === 'folder' ? 58 : 54} previewToken={previewToken} />
@@ -178,16 +186,7 @@ function FileCard({ item, index = 0, selected, onSelect, onOpen, menuItems, sele
           {item.name}
         </span>
         <span className="item-card__meta">
-          {item.type === 'folder' ? (
-            <>
-              <AnimatedPlural count={item.itemCount || 0} singular="item" duration={650} /> ·{' '}
-              {formatDate(item.updatedAt)}
-            </>
-          ) : (
-            <>
-              <AnimatedBytes value={item.size} duration={650} /> · {formatDate(item.updatedAt)}
-            </>
-          )}
+          {sizeText(item)} · {formatDate(item.updatedAt)}
         </span>
       </div>
     </article>
@@ -228,13 +227,7 @@ function FileRow({ item, index = 0, selected, onSelect, onOpen, menuItems, selec
             {item.name}
           </span>
           <span className="file-row__mobile-meta">
-            {typeLabel(item)} ·{' '}
-            {item.type === 'folder' ? (
-              <AnimatedPlural count={item.itemCount || 0} singular="item" duration={650} />
-            ) : (
-              <AnimatedBytes value={item.size} duration={650} />
-            )}{' '}
-            · {formatDate(item.updatedAt)}
+            {typeLabel(item)} · {sizeText(item)} · {formatDate(item.updatedAt)}
           </span>
         </span>
         {item.starred && <Star size={12} className="file-row__star" fill="currentColor" aria-label="Starred" />}
@@ -243,11 +236,7 @@ function FileRow({ item, index = 0, selected, onSelect, onOpen, menuItems, selec
         {typeLabel(item)}
       </span>
       <span className="file-row__cell file-row__cell--muted file-row__cell--size" role="cell">
-        {item.type === 'folder' ? (
-          <AnimatedPlural count={item.itemCount || 0} singular="item" duration={650} />
-        ) : (
-          <AnimatedBytes value={item.size} duration={650} />
-        )}
+        {sizeText(item)}
       </span>
       <span className="file-row__cell file-row__cell--muted file-row__cell--modified" role="cell">
         {formatDate(item.updatedAt)}

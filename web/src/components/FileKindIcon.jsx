@@ -67,7 +67,7 @@ export function FileThumb({ item, size = 44, className = '', previewToken = '' }
   if (item?.type === 'file' && item.kind === 'image' && item.canPreview) {
     return (
       <span className={`file-kind file-kind--thumb ${className}`} style={{ '--icon-size': `${size}px` }}>
-        <img src={api.previewUrl(item.id, previewToken)} alt="" loading="lazy" draggable="false" />
+        <img src={api.previewUrl(item.id, previewToken)} alt="" loading="lazy" decoding="async" draggable="false" />
       </span>
     );
   }

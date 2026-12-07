@@ -596,3 +596,165 @@ input:focus {
     padding: 16px 16px;
   }
 }
+/* ==========================================================================
+   Light scheme
+   --------------------------------------------------------------------------
+   `data-theme` on <html> carries the choice (System resolves to light or dark
+   in app.js). The manager shares the main app palette: paper page, white cards,
+   hairline separation and darkened status inks that still pass AA on white.
+   ========================================================================== */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f7fc;
+  --panel: #ffffff;
+  --line: rgba(15, 23, 42, 0.1);
+  --line-strong: rgba(15, 23, 42, 0.2);
+  --text: #101c2e;
+  --muted: #4f5d76;
+  --blue: #1f6fe0;
+  --violet: #0e7490;
+  --green: #047857;
+  --amber: #a16207;
+  --red: #b42318;
+}
+
+:root[data-theme='light'] body {
+  background:
+    radial-gradient(circle at 84% 4%, rgba(31, 111, 224, 0.1), transparent 36%),
+    radial-gradient(circle at 8% 92%, rgba(8, 145, 178, 0.08), transparent 38%), var(--bg);
+}
+
+:root[data-theme='light'] a {
+  color: #1657b8;
+}
+
+:root[data-theme='light'] code {
+  color: #1f3b63;
+}
+
+:root[data-theme='light'] .topbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 251, 255, 0.86));
+}
+
+:root[data-theme='light'] .mark {
+  box-shadow:
+    0 12px 26px -14px rgba(31, 111, 224, 0.6),
+    inset 0 1px rgba(255, 255, 255, 0.5);
+}
+
+:root[data-theme='light'] .chip {
+  color: #334155;
+  background: #ffffff;
+}
+
+:root[data-theme='light'] .chip i {
+  background: #94a3b8;
+  box-shadow: 0 0 8px rgba(148, 163, 184, 0.6);
+}
+
+:root[data-theme='light'] .chip.good {
+  color: #0b5c45;
+  border-color: rgba(4, 120, 87, 0.32);
+}
+
+:root[data-theme='light'] .chip.warn {
+  color: #7a4a06;
+  border-color: rgba(161, 98, 7, 0.32);
+}
+
+:root[data-theme='light'] .chip.bad {
+  color: #8f1c12;
+  border-color: rgba(180, 35, 24, 0.32);
+}
+
+:root[data-theme='light'] .btn {
+  color: #334155;
+  background: #eef3fb;
+}
+
+:root[data-theme='light'] .btn.primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--blue), #1a5fc4 72%, var(--violet));
+  box-shadow: 0 10px 24px -16px rgba(31, 111, 224, 0.85);
+}
+
+:root[data-theme='light'] .btn.ghost {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  color: #334155;
+}
+
+:root[data-theme='light'] .btn.soft {
+  background: #eef3fb;
+  border-color: rgba(31, 111, 224, 0.2);
+}
+
+:root[data-theme='light'] .btn.danger {
+  background: rgba(180, 35, 24, 0.07);
+  border-color: rgba(180, 35, 24, 0.26);
+  color: var(--red);
+}
+
+:root[data-theme='light'] .eyebrow {
+  color: var(--blue);
+}
+
+:root[data-theme='light'] .login-card,
+:root[data-theme='light'] .panel-card {
+  background: #ffffff;
+  box-shadow: 0 24px 60px -40px rgba(15, 23, 42, 0.4);
+}
+
+:root[data-theme='light'] .field-label {
+  color: #334155;
+}
+
+:root[data-theme='light'] .field-label span,
+:root[data-theme='light'] .fineprint,
+:root[data-theme='light'] .facts dt {
+  color: #64748b;
+}
+
+:root[data-theme='light'] input[type='password'],
+:root[data-theme='light'] input[type='text'] {
+  border-color: #cbd5e1;
+  background: #ffffff;
+  color: var(--text);
+}
+
+:root[data-theme='light'] input::placeholder {
+  color: #94a3b8;
+}
+
+:root[data-theme='light'] input:focus {
+  border-color: rgba(31, 111, 224, 0.6);
+  box-shadow: 0 0 0 3px rgba(31, 111, 224, 0.14);
+}
+
+:root[data-theme='light'] .card-note code {
+  color: #1f3b63;
+}
+
+:root[data-theme='light'] .state {
+  color: #334155;
+  background: #ffffff;
+}
+
+:root[data-theme='light'] .state.good {
+  color: #0b5c45;
+  border-color: rgba(4, 120, 87, 0.34);
+  background: rgba(4, 120, 87, 0.07);
+}
+
+:root[data-theme='light'] .state.warn {
+  color: #7a4a06;
+  border-color: rgba(161, 98, 7, 0.32);
+  background: rgba(161, 98, 7, 0.07);
+}
+
+:root[data-theme='light'] .state.bad {
+  color: #8f1c12;
+  border-color: rgba(180, 35, 24, 0.32);
+  background: rgba(180, 35, 24, 0.07);
+}
