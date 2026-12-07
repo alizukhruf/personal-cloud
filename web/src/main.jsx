@@ -9,6 +9,12 @@ import { RefreshProvider } from './context/RefreshContext.jsx';
 import { LockerProvider } from './context/LockerContext.jsx';
 import { UploadProvider } from './components/UploadProvider.jsx';
 import './theme.css';
+// Loaded after the theme on purpose: it removes the effects that cost the most
+// per frame (blurred backdrops, animated glows) while keeping the same look.
+import './perf.css';
+// Screen-edge handling for the phone shell (camera cutout, gesture bar); it has
+// to come last so its insets win over the theme's fixed offsets.
+import './mobile.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar.jsx';
 import { TopBar } from './TopBar.jsx';
 import { useIdleLogout } from '../hooks/useIdleLogout.js';
+import { canGoBackInApp, closeTopOverlay, installAndroidBack } from '../lib/shell.js';
 
 const SIDEBAR_KEY = 'pc.sidebarCollapsed';
 
@@ -31,9 +32,33 @@ export function AppShell() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(readSidebarCollapsed);
   const scrollRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Auto sign-out after five minutes without input.
   useIdleLogout();
+
+  /*
+   * Hardware Back on the phone. The drawer closes first, then an open dialog or
+   * menu, then the previous page - and only the first page of the session lets
+   * the press through, which is what closes the app. `MainActivity` asks this
+   * hook and closes the shell when it answers anything but 'handled'.
+   */
+  useEffect(
+    () =>
+      installAndroidBack(() => {
+        if (sidebarOpen) {
+          setSidebarOpen(false);
+          return 'handled';
+        }
+        if (closeTopOverlay()) return 'handled';
+        if (canGoBackInApp()) {
+          navigate(-1);
+          return 'handled';
+        }
+        return 'exit';
+      }),
+    [sidebarOpen, navigate],
+  );
 
   const toggleSidebarCollapsed = () => {
     setSidebarCollapsed((current) => {
@@ -84,9 +109,19 @@ export function AppShell() {
         <TopBar onOpenSidebar={() => setSidebarOpen(true)} />
         <div className="app-scroll" ref={scrollRef}>
           <main className="app-content">
-            <div className="page-transition" key={`${location.pathname}${location.search}`}>
-              <Outlet />
-            </div>
+            {/* Pages are code-split, so the first visit to one shows this
+                fallback while its chunk arrives - the shell stays put. */}
+            <Suspense
+              fallback={
+                <div className="page-loading">
+                  <span className="spinner" aria-label="Loading" />
+                </div>
+              }
+            >
+              <div className="page-transition" key={`${location.pathname}${location.search}`}>
+                <Outlet />
+              </div>
+            </Suspense>
           </main>
           <footer className="app-footer">
             <span>Personal Cloud</span>

@@ -1,0 +1,16 @@
+{
+  "appId": "com.personalcloud.app",
+  "appName": "Personal Cloud",
+  "webDir": "mobile/www",
+  "android": {
+    "allowMixedContent": true,
+    "appendUserAgent": "PersonalCloudShell/1.0",
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*"]
+  }
+}

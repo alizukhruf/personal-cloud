@@ -16,6 +16,8 @@
     "dev:api": "node --watch server/index.js",
     "dev:web": "vite --config web/vite.config.js",
     "build": "vite build --config web/vite.config.js",
+    "postbuild": "node scripts/precompress.mjs",
+    "precompress": "node scripts/precompress.mjs",
     "start": "node server/index.js",
     "controller": "node controller/index.js",
     "controller:dev": "node --watch controller/index.js",
@@ -34,12 +36,17 @@
     "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/generate-icons.ps1",
     "repair:tailscale": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/repair-tailscale.ps1",
     "dist": "npm run build && electron-builder --win nsis --x64",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:build": "cap sync android && cd android && gradlew.bat assembleDebug",
     "dist:manager": "electron-builder --config electron-builder.manager.yml --win nsis --x64",
     "dist:installer": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1",
     "dist:zip": "node scripts/make-desktop-zip.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs release/win-unpacked/resources"
   },
   "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "archiver": "^7.0.1",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",
@@ -56,6 +63,7 @@
     "react-router-dom": "^7.9.6"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^5.1.1",
     "concurrently": "^9.2.1",

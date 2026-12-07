@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Personal Cloud</title>
+    <style>
+      /*
+       * Connect screen.
+       *
+       * The app is a thin shell around your own server, so it has to know where
+       * that server is before it can show the real interface. Once the address
+       * is saved the shell navigates to it and the full app (with its Light /
+       * Dark / System switch) runs from the server itself - same origin, same
+       * session cookie, same theme tokens as the browser.
+       */
+      :root {
+        color-scheme: dark;
+        --bg: #070d1a;
+        --panel: #101b2e;
+        --line: rgba(148, 163, 184, 0.18);
+        --text: #eef4ff;
+        --muted: #93a6c2;
+        --accent: #2f8dff;
+        --accent-strong: #1f7ce8;
+        --danger: #ff7f98;
+        --shadow: 0 24px 60px -34px rgba(2, 8, 20, 0.9);
+        font-family: "Segoe UI Variable", "Segoe UI", system-ui, Arial, sans-serif;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --bg: #f4f7fc;
+          --panel: #ffffff;
+          --line: rgba(15, 23, 42, 0.12);
+          --text: #101c2e;
+          --muted: #4f5d76;
+          --accent: #1f6fe0;
+          --accent-strong: #1758bb;
+          --danger: #b42318;
+          --shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* The app runs edge-to-edge (viewport-fit=cover), so the card has to
+           stay clear of the camera cutout and the gesture bar by itself. */
+        padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px))
+          calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+        color: var(--text);
+        background:
+          radial-gradient(680px 460px at 12% -8%, rgba(47, 141, 255, 0.22), transparent 62%),
+          radial-gradient(560px 420px at 92% 108%, rgba(8, 145, 178, 0.18), transparent 62%),
+          var(--bg);
+      }
+
+      .card {
+        width: min(440px, 100%);
+        padding: 26px 24px 22px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .mark {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--accent), #0e7490);
+        box-shadow: 0 14px 30px -16px rgba(47, 141, 255, 0.9);
+      }
+
+      .eyebrow {
+        margin: 18px 0 6px;
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+        letter-spacing: -0.4px;
+      }
+
+      p.lede {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 13.5px;
+        line-height: 1.65;
+      }
+
+      label {
+        display: block;
+        margin: 20px 0 8px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        padding: 13px 14px;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        outline: none;
+        background: transparent;
+        font: inherit;
+        font-size: 13.5px;
+      }
+
+      input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(47, 141, 255, 0.16);
+      }
+
+      button {
+        width: 100%;
+        min-height: 46px;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 12px;
+        color: #ffffff;
+        background: var(--accent);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button:active { background: var(--accent-strong); }
+
+      button[disabled] { opacity: 0.62; }
+
+      button.secondary {
+        margin-top: 10px;
+        color: var(--accent);
+        border: 1px solid var(--line);
+        background: transparent;
+      }
+
+      button.secondary:active { background: rgba(47, 141, 255, 0.12); }
+
+      button.link {
+        min-height: 0;
+        margin-top: 10px;
+        padding: 0;
+        color: var(--muted);
+        background: transparent;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-align: left;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      button.link:active { color: var(--text); }
+
+      .status {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .status:empty { display: none; }
+
+      code {
+        padding: 1px 5px;
+        border-radius: 6px;
+        background: rgba(148, 163, 184, 0.18);
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+        font-size: 0.94em;
+        word-break: break-all;
+      }
+
+      .hint {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 11.5px;
+        line-height: 1.6;
+      }
+
+      .error {
+        margin: 12px 0 0;
+        color: var(--danger);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .error:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 18a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 17.6 9.5A3.75 3.75 0 0 1 18 18Z" />
+        </svg>
+      </span>
+      <p class="eyebrow">The Logic Forge</p>
+      <h1>Connect your cloud</h1>
+      <p class="lede">
+        Enter the address of your Personal Cloud - the Tailscale address from your desktop app, or a
+        <code>http://</code> address on your own network. Nothing here is sent anywhere else.
+      </p>
+
+      <form id="connect">
+        <label for="server">Server address</label>
+        <input
+          id="server"
+          name="server"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          placeholder="https://my-pc.tailnet-name.ts.net"
+          required
+        />
+        <button type="submit" id="submit">Open my cloud</button>
+        <button type="button" class="secondary" id="force" hidden>Open anyway</button>
+        <button type="button" class="link" id="forget" hidden>Clear this address</button>
+      </form>
+
+      <p class="error" id="error" role="alert"></p>
+      <p class="status" id="status" role="status"></p>
+      <p class="hint">
+        The address is remembered on this phone, and you can change it later from Settings inside the app.
+        Light and dark follow the theme you pick there.
+      </p>
+    </main>
+
+    <script>
+      /*
+       * Kept dependency-free on purpose: this page has to render before (and
+       * without) the server, so it cannot rely on the app bundle.
+       *
+       * Flow: normalise what was typed, remember it, check that /api/health
+       * answers, then navigate. A wrong or unreachable address shows the form
+       * again instead of trapping the app on a dead page, and `?change=1`
+       * (used by Settings inside the app) always shows the form.
+       */
+      const STORAGE_KEY = 'pc.android.server';
+      const LAST_NAV_KEY = 'pc.android.lastNav';
+      /*
+       * Set when the user tapped "Open anyway" and the app really did load. A
+       * server that can be reached from this phone's browser but refuses the
+       * pre-flight check (an older build answers /api/health with a same-origin
+       * CORP header) always fails the probe, so asking again and again would be
+       * pointless: an address the user has already confirmed opens directly.
+       */
+      const VERIFIED_KEY = 'pc.android.verified';
+      const HEALTH_PATH = '/api/health';
+      const PROBE_TIMEOUT_MS = 8000;
+      const RETURNED_AFTER_MS = 120000;
+      const changing = new URLSearchParams(window.location.search).has('change');
+
+      const form = document.getElementById('connect');
+      const input = document.getElementById('server');
+      const submit = document.getElementById('submit');
+      const force = document.getElementById('force');
+      const forget = document.getElementById('forget');
+      const error = document.getElementById('error');
+      const status = document.getElementById('status');
+
+      let lastTried = '';
+
+      function normalize(value) {
+        const trimmed = String(value || '').trim();
+        if (!trimmed) return '';
+        // No scheme typed: ":443" means https, any other port is a plain LAN
+        // server, and a bare host is a Tailscale/MagicDNS name served over https.
+        let scheme = 'https://';
+        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
+          scheme = '';
+        } else {
+          const port = trimmed.match(/:(\d+)\/?$/);
+          if (port && port[1] !== '443') scheme = 'http://';
+        }
+        try {
+          const url = new URL(scheme + trimmed);
+          if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+          if (!url.hostname) return '';
+          return url.origin;
+        } catch (parseError) {
+          return '';
+        }
+      }
+
+      async function reachable(origin) {
+        const controller = new AbortController();
+        const started = Date.now();
+        const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+        try {
+          // no-cors: any answer means the host is up, so no CORS setup is needed.
+          await fetch(origin + HEALTH_PATH, {
+            mode: 'no-cors',
+            cache: 'no-store',
+            credentials: 'omit',
+            signal: controller.signal,
+          });
+          return { ok: true, ms: Date.now() - started, reason: '' };
+        } catch (networkError) {
+          // The reason matters when debugging on a phone: a timeout means the
+          // phone is waiting on a silent network (VPN route or DNS), while an
+          // immediate failure means the request was refused or blocked.
+          const timedOut = Boolean(networkError) && networkError.name === 'AbortError';
+          return {
+            ok: false,
+            ms: Date.now() - started,
+            reason: timedOut ? 'gave up after 8 s' : String((networkError && networkError.message) || 'network error'),
+          };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function probeHint(address) {
+        let hostname = '';
+        try {
+          hostname = new URL(address).hostname;
+        } catch (parseError) {
+          hostname = '';
+        }
+        if (/\.ts\.net$/i.test(hostname)) {
+          // MagicDNS names exist only inside the tailnet, so the phone's resolver
+          // has to be the one Tailscale installs while the VPN is connected. An IP
+          // needs no lookup at all, which is why it is offered as the way out.
+          return (
+            ' A .ts.net address is resolved by the Tailscale app: keep Tailscale connected on this phone, then close and reopen this app. ' +
+            "If it keeps failing, enter the PC's Tailscale IP with its port instead (http://100.x.y.z:3000): an IP address needs no name lookup."
+          );
+        }
+        return ' If the address opens in Chrome on this phone, this app may have started before the network was ready: close it and open it again.';
+      }
+
+      function describeProbe(probe, address) {
+        const online = navigator.onLine ? 'the phone says it is online' : 'the phone says it has no connection';
+        return 'Check failed after ' + probe.ms + ' ms (' + probe.reason + '); ' + online + '.' + probeHint(address);
+      }
+
+      /*
+       * If the WebView cannot load the server it comes straight back to this page.
+       * Remembering the attempt lets the screen say so, which is the only hint the
+       * shell can get without native logging.
+       */
+      function noteReturnedAttempt() {
+        if (changing) return; // the form already explains why it is showing
+        let attempt = null;
+        try {
+          attempt = JSON.parse(window.localStorage.getItem(LAST_NAV_KEY) || 'null');
+        } catch (parseError) {
+          attempt = null;
+        }
+        if (!attempt || !attempt.address) return;
+        const age = Date.now() - Number(attempt.at || 0);
+        if (!(age >= 0) || age > RETURNED_AFTER_MS) return;
+        status.textContent =
+          'The last attempt to open ' +
+          attempt.address +
+          ' came back to this screen ' +
+          Math.round(age / 1000) +
+          ' s later, so the page did not load.';
+      }
+
+      function showError(message) {
+        error.textContent = message;
+      }
+
+      function clearStatus() {
+        status.textContent = '';
+        force.hidden = true;
+      }
+
+      function forgetAddress() {
+        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(VERIFIED_KEY);
+        input.value = '';
+        lastTried = '';
+        showError('');
+        clearStatus();
+        forget.hidden = true;
+        input.focus();
+      }
+
+      /** The address is known to work from this phone; stop probing it. */
+      function isVerified(address) {
+        try {
+          return window.localStorage.getItem(VERIFIED_KEY) === address;
+        } catch (storageError) {
+          return false;
+        }
+      }
+
+      function rememberVerified(address) {
+        try {
+          window.localStorage.setItem(VERIFIED_KEY, address);
+        } catch (storageError) {
+          // Only a shortcut for next time; nothing breaks without it.
+        }
+      }
+
+      /*
+       * `replace` is used when the shell opens the saved address on its own, so
+       * the app starts with a clean history: Back on the app's first page then
+       * closes the app instead of landing here and reconnecting to the same
+       * server. A tap on "Open my cloud" keeps this screen in history instead, so
+       * a load that fails comes back here rather than to a dead page.
+       */
+      function open(address, replace) {
+        showError('');
+        window.localStorage.setItem(STORAGE_KEY, address);
+        try {
+          window.localStorage.setItem(LAST_NAV_KEY, JSON.stringify({ address: address, at: Date.now() }));
+        } catch (storageError) {
+          // Nothing to do: the note about a failed load is only a hint.
+        }
+        if (replace) {
+          window.location.replace(address);
+          return;
+        }
+        window.location.assign(address);
+      }
+
+      async function connect(address, options) {
+        const replace = Boolean(options && options.replace);
+        if (!address) {
+          showError(
+            'That does not look like a web address. Try https://my-pc.tailnet-name.ts.net or http://192.168.1.20:3000',
+          );
+          return;
+        }
+
+        lastTried = address;
+        input.value = address;
+        showError('');
+        force.hidden = true;
+        forget.hidden = false;
+        submit.disabled = true;
+        status.textContent = 'Checking ' + address + ' ...';
+
+        const probe = await reachable(address);
+        submit.disabled = false;
+
+        if (probe.ok) {
+          rememberVerified(address);
+          status.textContent = 'Opening ' + address + ' ...';
+          open(address, replace);
+          return;
+        }
+
+        // Already confirmed from this phone: the failed check is the server
+        // refusing to be probed from outside a browser, not a dead server.
+        if (isVerified(address)) {
+          status.textContent = 'Opening ' + address + ' ...';
+          open(address, replace);
+          return;
+        }
+
+        window.localStorage.setItem(STORAGE_KEY, address);
+        force.hidden = false;
+        showError(
+          'No answer from ' +
+            address +
+            ' yet. The server may be stopped, the address may be wrong, or it may refuse checks from outside a browser. ' +
+            'If this address opens in Chrome on this phone, tap Open anyway - it is remembered after that.',
+        );
+        status.textContent = describeProbe(probe, address);
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        connect(normalize(input.value));
+      });
+
+      force.addEventListener('click', () => {
+        if (!lastTried) return;
+        rememberVerified(lastTried);
+        open(lastTried, false);
+      });
+
+      forget.addEventListener('click', forgetAddress);
+
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+
+      if (saved) {
+        input.value = saved;
+        forget.hidden = false;
+      }
+
+      // Also fires when the WebView restores this page from its cache after a
+      // page that failed to load.
+      window.addEventListener('pageshow', noteReturnedAttempt);
+
+      if (changing) {
+        // Came back from Settings inside the app: let the address be edited.
+        status.textContent = saved ? 'Change the address below, then tap "Open my cloud".' : '';
+      } else if (saved) {
+        connect(saved, { replace: true });
+      }
+    </script>
+  </body>
+</html>
+

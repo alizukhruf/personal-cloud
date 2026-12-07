@@ -1,0 +1,37 @@
+/* ==========================================================================
+   Phone shell: screen edges
+   --------------------------------------------------------------------------
+   Loaded last (after theme.css and perf.css), so these rules win against the
+   theme without repeating its selectors.
+
+   The Android shell runs edge-to-edge - MainActivity calls EdgeToEdge.enable -
+   and both index.html files ask the browser for the cutout areas with
+   `viewport-fit=cover`. That is what makes `env(safe-area-inset-*)` report
+   anything other than 0, and this file spends those insets:
+
+     * the navigation drawer is moved below the status bar / camera cutout and
+       shortened so it ends above the gesture bar (it used to slide up under
+       the camera, with the close button out of reach);
+     * the sticky app bar adds the top inset in the 641-1020px band, which the
+       theme only did below 640px.
+
+   Every value is written as `base + inset`, so on a screen without a cutout
+   (desktop browsers, older phones) the arithmetic collapses to exactly the
+   numbers the theme already used.
+   ========================================================================== */
+
+@media (max-width: 1020px) {
+  /* Drawer: 12px from the top edge and 24px shorter than the screen in the
+     theme; keep both offsets and take the cutout and the gesture bar out of
+     the height instead, so no navigation item lands under either. */
+  .sidebar {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  /* App bar: 8px of padding in this band (the phone styles below 640px already
+     carry the inset). */
+  .topbar {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+}
