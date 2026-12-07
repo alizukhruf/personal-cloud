@@ -15,6 +15,7 @@ import {
   warmLockerVault,
 } from './lib/locker.js';
 import { migrateStorageLayout } from './lib/storage.js';
+import { servePrecompressed } from './lib/precompressed.js';
 import authRoutes from './routes/auth.js';
 import browseRoutes from './routes/browse.js';
 import uploadRoutes from './routes/upload.js';
@@ -147,6 +148,16 @@ app.use('/api', (req, res, next) => {
 });
 
 app.get('/api/health', (req, res) => {
+  // The phone app is a Capacitor shell: its connect screen runs on
+  // https://localhost and probes this endpoint before navigating anywhere, so
+  // the request is cross-origin. Helmet's default Cross-Origin-Resource-Policy
+  // of "same-origin" makes Chromium reject exactly that probe, which the shell
+  // then reports as "the server is not reachable" even when it is up. This
+  // endpoint only exposes the app name, version and clock, so it is safe to
+  // share with any origin. Everything else keeps the strict policy.
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
     app: config.appName,
@@ -169,6 +180,11 @@ app.use('/api/notes', notesRoutes);
 app.use('/api', (req, res) => {
   res.status(404).json({ error: { message: 'API endpoint not found.', code: 'not_found' } });
 });
+
+// Compressed twins of the built assets (scripts/precompress.mjs) are served
+// first, so the browser downloads ~80% fewer bytes. The middleware falls
+// through whenever a twin is missing, so this is safe without a build.
+app.use(servePrecompressed(config.distDir));
 
 const assetsDir = path.join(config.distDir, 'assets');
 if (fs.existsSync(assetsDir)) {

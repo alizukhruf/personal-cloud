@@ -39,6 +39,7 @@ The installer is written to `release\Personal-Cloud-Setup-1.0.1-x64.exe`. The fu
 | `BACKUP_RESTORE.md`, `MIGRATION_GUIDE.md` | Moving and restoring a cloud |
 | `SERVER_MANAGER.md` | The separate Server Manager app and controller API |
 | `TAILSCALE_SETUP.md`, `TROUBLESHOOTING.md` | Remote access and fixes |
+| `PERFORMANCE.md` | Why the UI is built the way it is: painting budget and load size |
 
 ## Where files live
 

@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Performance layer
+   --------------------------------------------------------------------------
+   Loaded straight after theme.css, so every rule here wins against a rule of
+   equal specificity in the theme.
+
+   theme.css paints a very "expensive" workspace: 78 backdrop-filter blurs (one
+   of them on every single file card), three 680px orbs blurred by 100-140px,
+   and ~30 glow animations that never stop. None of that changes the layout or
+   the colours of the app, but each of them forces the browser to re-rasterise
+   whole layers on every frame - which is exactly what makes scrolling and
+   dragging feel slow, and what hurts most on a phone.
+
+   Everything below keeps the look and removes the per-frame cost:
+     1. no backdrop blur anywhere (frosted tints stay, the blur goes)
+     2. panel tints made opaque enough to stay readable without the blur
+     3. orbs lose their huge blur radius; gradients already fade to nothing
+     4. decorative glow animations stop (spinners, caret, skeleton keep going)
+     5. list/page entrance animations stop
+     6. hover/press transitions become short and cheap
+   ========================================================================== */
+
+/* 1. Backdrop blur ------------------------------------------------------- */
+/* A blurred backdrop has to sample and re-blur everything behind it. On a
+   scrolling list that is the entire frame, 60 times a second, per element. */
+
+*,
+*::before,
+*::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 2. Surfaces ------------------------------------------------------------ */
+/* The tints below were translucent *because* the blur hid the wallpaper. With
+   the blur gone the same alpha would show text on top of a photo, so the tint
+   becomes (nearly) solid. The gradients each panel already declares on top of
+   the colour are untouched, so the panels keep their sheen. */
+
+.topbar,
+.sidebar,
+.app-main,
+.panel,
+.dash-card,
+.dash-hero .btn--ghost,
+.settings-panel,
+.trash-panel,
+.account-card,
+.browser__toolbar,
+.file-table,
+.file-table__head,
+.item-card,
+.notice,
+.auth-card,
+.auth__brand,
+.modal,
+.menu__panel,
+.toast,
+.preview__nav,
+.sidebar__status,
+.hero-chip,
+.dash-storage-card {
+  background-color: rgba(6, 13, 26, 0.93) !important;
+}
+
+/* Floating layers sit above a busy page, so they need a slightly stronger
+   backing than the page surfaces. */
+.modal,
+.menu__panel,
+.toast,
+.preview__nav {
+  background-color: rgba(7, 15, 30, 0.97) !important;
+}
+
+.item-card {
+  background-color: rgba(9, 18, 34, 0.94) !important;
+}
+
+/* Keep the hover feedback the cards had through their translucent tint. */
+.item-card:hover {
+  background-color: rgba(15, 29, 53, 0.96) !important;
+}
+
+/* The dimmed layer behind a modal was a blur as well. */
+.modal-backdrop {
+  background-color: rgba(2, 6, 16, 0.72) !important;
+}
+
+.sidebar-scrim,
+.drop-overlay {
+  background-color: rgba(2, 6, 16, 0.6) !important;
+}
+
+/* Light scheme: same idea over paper. */
+html[data-scheme='light'] .topbar,
+html[data-scheme='light'] .sidebar,
+html[data-scheme='light'] .app-main,
+html[data-scheme='light'] .panel,
+html[data-scheme='light'] .dash-card,
+html[data-scheme='light'] .settings-panel,
+html[data-scheme='light'] .trash-panel,
+html[data-scheme='light'] .account-card,
+html[data-scheme='light'] .browser__toolbar,
+html[data-scheme='light'] .file-table,
+html[data-scheme='light'] .file-table__head,
+html[data-scheme='light'] .item-card,
+html[data-scheme='light'] .notice,
+html[data-scheme='light'] .auth-card,
+html[data-scheme='light'] .auth__brand,
+html[data-scheme='light'] .modal,
+html[data-scheme='light'] .menu__panel,
+html[data-scheme='light'] .toast,
+html[data-scheme='light'] .preview__nav,
+html[data-scheme='light'] .sidebar__status,
+html[data-scheme='light'] .hero-chip,
+html[data-scheme='light'] .dash-storage-card {
+  background-color: rgba(251, 253, 255, 0.95) !important;
+}
+
+html[data-scheme='light'] .item-card:hover {
+  background-color: rgba(238, 244, 253, 0.98) !important;
+}
+
+html[data-scheme='light'] .modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.42) !important;
+}
+
+html[data-scheme='light'] .sidebar-scrim,
+html[data-scheme='light'] .drop-overlay {
+  background-color: rgba(15, 23, 42, 0.32) !important;
+}
+
+/* 3. Ambient orbs -------------------------------------------------------- */
+/* Each orb is up to 680px across and was blurred by 100-140px *and* animated,
+   so the blur had to be recomputed every frame. The radial gradients inside
+   already fade to transparent, which is the soft edge the blur was faking. */
+
+.app-ambient__orb {
+  filter: none !important;
+}
+
+/* A single 64px grid is cheap; the mask on top of it is not, and it was only
+   visible through the blur anyway. */
+.app-ambient__grid {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  opacity: 0.7 !important;
+}
+
+/* 4. Decorative animation ------------------------------------------------ */
+/* These loop forever: blurred glows that breathe, sweep and pulse behind the
+   UI, which keeps the compositor busy even when the page is idle. Freezing
+   them keeps the (still visible) glow and drops all of the work. Spinners,
+   skeletons, the typewriter caret and spinners in buttons are untouched. */
+
+.topbar::after,
+.topbar__logo::before,
+.sidebar__brand::after,
+.sidebar__brand .brand-mark::before,
+.sidebar__status,
+.sidebar__status .status-dot,
+.page-head::before,
+.page-head__eyebrow::before,
+.dash-hero::after,
+.dash-hero__orbit,
+.dash-hero__cloud,
+.dash-float,
+.auth-float,
+.auth__brand::before,
+.auth__orbit,
+.auth__art-cloud,
+.auth-mobile-brand .brand-mark::before,
+.auth-card::before,
+.nav-link.is-active .nav-link__icon,
+.sidebar__group .nav-link,
+.sidebar__group .nav-link__icon {
+  animation: none !important;
+}
+
+/* These glows were blurred glows as well; the tint alone still reads as light. */
+.topbar__logo::before,
+.sidebar__brand::after,
+.sidebar__brand .brand-mark::before,
+.auth__brand::before,
+.auth-card::before,
+.auth-mobile-brand .brand-mark::before {
+  filter: none !important;
+}
+
+/* 5. Entrance animation -------------------------------------------------- */
+/* Every file card and row replayed a 0.28-0.34s fade+slide on each render, with
+   a per-item delay, so a 200 item folder started 200 animations at once. */
+
+.page-transition,
+.file-grid > *,
+.file-table .file-row,
+.file-group,
+.file-group__head {
+  animation: none !important;
+}
+
+/* 6. Transitions --------------------------------------------------------- */
+/* Nothing wrong with a colour fade; animating transform/box-shadow on a card
+   that is under the pointer is what costs. Keep it short. */
+
+.item-card,
+.file-row,
+.nav-link,
+.btn,
+.icon-btn {
+  transition-duration: 0.12s !important;
+}
+
+.item-card__controls,
+.icon-btn,
+.select-box {
+  transition-duration: 0.1s !important;
+}
+
+/* Hovering 200 cards as the pointer crosses them should not repaint shadows;
+   the border and tint already show which card is under the pointer. */
+.item-card:hover {
+  box-shadow: none !important;
+}
