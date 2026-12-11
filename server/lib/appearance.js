@@ -7,7 +7,17 @@
  * future fields harmless.
  */
 
-export const APPEARANCE_THEMES = ['aurora', 'midnight', 'ocean', 'forest', 'sunset', 'rose', 'slate', 'royal'];
+export const APPEARANCE_THEMES = [
+  'silver',
+  'aurora',
+  'midnight',
+  'ocean',
+  'forest',
+  'sunset',
+  'rose',
+  'slate',
+  'royal',
+];
 
 /** Dark or light paper; `system` follows the operating system at paint time. */
 export const APPEARANCE_SCHEMES = ['dark', 'light', 'system'];
@@ -22,22 +32,23 @@ const BACKGROUND_IMAGE_RE = /^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/=\s
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
 export const DEFAULT_APPEARANCE = Object.freeze({
-  theme: 'aurora',
-  scheme: 'dark',
+  designVersion: 2,
+  theme: 'silver',
+  scheme: 'light',
   accent: '',
   backgroundMode: 'theme',
-  backgroundSolid: '#101c38',
-  backgroundFrom: '#16233f',
-  backgroundTo: '#0b1529',
+  backgroundSolid: '#e9ecef',
+  backgroundFrom: '#eef1f4',
+  backgroundTo: '#d9e0e7',
   backgroundImage: '',
   backgroundImageName: '',
   backgroundDim: 45,
   backgroundBlur: 0,
-  radius: 18,
+  radius: 14,
   fontScale: 100,
   heroStyle: 'transparent',
   glass: false,
-  ambient: true,
+  ambient: false,
   reduceMotion: false,
 });
 
@@ -69,8 +80,23 @@ function imageData(value) {
 }
 
 export function normalizeAppearance(raw) {
-  const source = raw && typeof raw === 'object' ? raw : {};
+  const rawSource = raw && typeof raw === 'object' ? raw : {};
+  const source =
+    Number(rawSource.designVersion || 0) < DEFAULT_APPEARANCE.designVersion
+      ? {
+          ...rawSource,
+          designVersion: DEFAULT_APPEARANCE.designVersion,
+          theme: DEFAULT_APPEARANCE.theme,
+          scheme: DEFAULT_APPEARANCE.scheme,
+          accent: '',
+          backgroundMode: 'theme',
+          backgroundImage: '',
+          backgroundImageName: '',
+          ambient: false,
+        }
+      : rawSource;
   return {
+    designVersion: DEFAULT_APPEARANCE.designVersion,
     theme: APPEARANCE_THEMES.includes(source.theme) ? source.theme : DEFAULT_APPEARANCE.theme,
     scheme: APPEARANCE_SCHEMES.includes(source.scheme) ? source.scheme : DEFAULT_APPEARANCE.scheme,
     accent: HEX_RE.test(text(source.accent, 7)) ? text(source.accent, 7).toLowerCase() : '',

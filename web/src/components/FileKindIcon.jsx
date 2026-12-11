@@ -1,15 +1,6 @@
 import { api } from '../lib/api.js';
-import {
-  FileArchive,
-  FileAudio,
-  FileCode,
-  FileImage,
-  FileSpreadsheet,
-  FileText,
-  FileVideo,
-  Folder,
-  FolderOpen,
-} from 'lucide-react';
+import { FileArchive, FileAudio, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo } from 'lucide-react';
+import { FolderIcon } from './FolderIcon.jsx';
 
 const CODE_EXT = new Set([
   'js',
@@ -30,7 +21,7 @@ const CODE_EXT = new Set([
 ]);
 
 export function iconForItem(item) {
-  if (item?.type === 'folder') return Folder;
+  if (item?.type === 'folder') return FolderIcon;
   const ext = String(item?.ext || '').toLowerCase();
   if (item?.kind === 'image') return FileImage;
   if (item?.kind === 'video') return FileVideo;
@@ -44,10 +35,12 @@ export function iconForItem(item) {
 
 export function FileKindIcon({ item, size = 44, className = '', folderIcon = 'closed' }) {
   if (item?.type === 'folder') {
-    const Icon = folderIcon === 'open' ? FolderOpen : Folder;
     return (
-      <span className={`file-kind file-kind--folder ${className}`} style={{ '--icon-size': `${size}px` }}>
-        <Icon size={size * 0.62} strokeWidth={1.6} aria-hidden="true" />
+      <span
+        className={`file-kind file-kind--folder ${folderIcon === 'open' ? 'file-kind--folder-open' : ''} ${className}`}
+        style={{ '--icon-size': `${size}px` }}
+      >
+        <FolderIcon size={size * 0.72} />
       </span>
     );
   }

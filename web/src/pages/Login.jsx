@@ -124,7 +124,7 @@ export function Login() {
             <small>The Logic Forge</small>
           </span>
         </div>
-        <form className="auth-card" onSubmit={submit}>
+        <form className="auth-card" onSubmit={submit} aria-busy={busy}>
           <div className="auth-card__head">
             <span className="auth-card__badge">
               <ShieldCheck size={13} /> Private access

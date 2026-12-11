@@ -23,6 +23,11 @@ router.get('/', (req, res, next) => {
     res.json({
       files: files.map((row) => ({
         ...serializeFile(row),
+        // The preview/download routes refuse trashed files, so the listing must
+        // not advertise a thumbnail that can only resolve to a 404 and paint a
+        // broken-image icon in the Trash list.
+        preview: null,
+        canPreview: false,
         originalLocation: row.folder_name || 'My Files',
         deletedAt: row.trashed_at,
       })),

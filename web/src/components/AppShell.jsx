@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { FolderClosed, Image as ImageIcon, LayoutDashboard, Menu } from 'lucide-react';
 import { Sidebar } from './Sidebar.jsx';
 import { TopBar } from './TopBar.jsx';
 import { useIdleLogout } from '../hooks/useIdleLogout.js';
@@ -11,8 +12,8 @@ function readSidebarCollapsed() {
   try {
     const stored = window.localStorage.getItem(SIDEBAR_KEY);
     if (stored !== null) return stored === '1';
-    // Start as the compact icon rail on desktop; phones open the full drawer.
-    return window.innerWidth >= 1021;
+    // The finalized silver design starts with the full sidebar visible.
+    return false;
   } catch {
     return false;
   }
@@ -93,12 +94,6 @@ export function AppShell() {
 
   return (
     <div className={`app-shell ${sidebarCollapsed ? 'app-shell--rail' : ''}`}>
-      <div className="app-ambient" aria-hidden="true">
-        <span className="app-ambient__orb app-ambient__orb--blue" />
-        <span className="app-ambient__orb app-ambient__orb--violet" />
-        <span className="app-ambient__orb app-ambient__orb--cyan" />
-        <span className="app-ambient__grid" />
-      </div>
       <Sidebar
         open={sidebarOpen}
         collapsed={sidebarCollapsed}
@@ -127,6 +122,27 @@ export function AppShell() {
             <span>Personal Cloud</span>
             <span>Private by design — your files never leave your network.</span>
           </footer>
+          <nav className="mobile-bottom-nav" aria-label="Mobile">
+            <NavLink to="/" end className={({ isActive }) => `mobile-bottom-nav__item ${isActive ? 'is-active' : ''}`}>
+              <LayoutDashboard size={20} />
+              <span>Home</span>
+            </NavLink>
+            <NavLink to="/files" className={({ isActive }) => `mobile-bottom-nav__item ${isActive ? 'is-active' : ''}`}>
+              <FolderClosed size={20} />
+              <span>Files</span>
+            </NavLink>
+            <NavLink
+              to="/photos"
+              className={({ isActive }) => `mobile-bottom-nav__item ${isActive ? 'is-active' : ''}`}
+            >
+              <ImageIcon size={20} />
+              <span>Photos</span>
+            </NavLink>
+            <button type="button" className="mobile-bottom-nav__item" onClick={() => setSidebarOpen(true)}>
+              <Menu size={20} />
+              <span>More</span>
+            </button>
+          </nav>
         </div>
       </div>
     </div>

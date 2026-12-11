@@ -22,10 +22,10 @@ For a Windows installer:
 npm run dist
 ```
 
-The installer is written to `release\Personal-Cloud-Setup-1.0.1-x64.exe`. The full pipeline
+The installer is written to `release\Personal-Cloud-Setup-1.0.2-x64.exe`. The full pipeline
 (`scripts\build-windows.ps1`) also produces the Server Manager installer
-(`Personal-Cloud-Server-Manager-Setup-1.0.1-x64.exe`), bundles both into
-`Personal-Cloud-Desktop-1.0.1-x64.zip`, verifies the packaged `app.asar`
+(`Personal-Cloud-Server-Manager-Setup-1.0.2-x64.exe`), bundles both into
+`Personal-Cloud-Desktop-1.0.2-x64.zip`, verifies the packaged `app.asar`
 (`npm run verify:bundle`) and prints every SHA256 hash.
 
 ## Documentation map

@@ -1197,8 +1197,8 @@ function createMainWindow({ show = false } = {}) {
   mainWindow = new BrowserWindow({
     width: 1320,
     height: 860,
-    minWidth: 1024,
-    minHeight: 680,
+    minWidth: 960,
+    minHeight: 640,
     show: false,
     title: 'Personal Cloud',
     backgroundColor: windowBackground(),
@@ -1303,8 +1303,8 @@ function createSetupWindow() {
   setupWindow = new BrowserWindow({
     width: 980,
     height: 780,
-    minWidth: 840,
-    minHeight: 660,
+    minWidth: 780,
+    minHeight: 600,
     show: false,
     title: 'Personal Cloud Setup',
     backgroundColor: windowBackground(),

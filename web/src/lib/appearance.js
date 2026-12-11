@@ -8,6 +8,14 @@
 
 export const THEME_PRESETS = [
   {
+    id: 'silver',
+    name: 'Silver',
+    hint: 'Silver mist, graphite and filled folders',
+    accent: '#66717d',
+    swatch: '#e9ecef',
+    dots: ['#eef1f4', '#c3ccd5', '#4c565f'],
+  },
+  {
     id: 'aurora',
     name: 'Aurora',
     hint: 'Indigo sky, cyan and blue light',
@@ -73,7 +81,17 @@ export const THEME_PRESETS = [
   },
 ];
 
-export const ACCENT_PRESETS = ['#60a5fa', '#22d3ee', '#34d399', '#fbbf24', '#fb923c', '#f472b6', '#f43f5e', '#94a3b8'];
+export const ACCENT_PRESETS = [
+  '#66717d',
+  '#60a5fa',
+  '#22d3ee',
+  '#34d399',
+  '#fbbf24',
+  '#fb923c',
+  '#f472b6',
+  '#f43f5e',
+  '#94a3b8',
+];
 
 export const BACKGROUND_MODES = [
   { value: 'theme', label: 'Theme', hint: 'Use the colours of the selected theme.' },
@@ -94,22 +112,23 @@ export const SCHEME_MODES = [
 ];
 
 export const DEFAULT_APPEARANCE = Object.freeze({
-  theme: 'aurora',
-  scheme: 'dark',
+  designVersion: 2,
+  theme: 'silver',
+  scheme: 'light',
   accent: '',
   backgroundMode: 'theme',
-  backgroundSolid: '#101c38',
-  backgroundFrom: '#16233f',
-  backgroundTo: '#0b1529',
+  backgroundSolid: '#e9ecef',
+  backgroundFrom: '#eef1f4',
+  backgroundTo: '#d9e0e7',
   backgroundImage: '',
   backgroundImageName: '',
   backgroundDim: 45,
   backgroundBlur: 0,
-  radius: 18,
+  radius: 14,
   fontScale: 100,
   heroStyle: 'transparent',
   glass: false,
-  ambient: true,
+  ambient: false,
   reduceMotion: false,
 });
 
@@ -138,10 +157,28 @@ function colour(value, fallback) {
 
 /** Merge a stored/partial object with the defaults and drop anything invalid. */
 export function normalizeAppearance(raw) {
-  const source = raw && typeof raw === 'object' ? raw : {};
+  const rawSource = raw && typeof raw === 'object' ? raw : {};
+  // One-time migration to the finalized silver design. Existing accounts may
+  // have the old Aurora/dark defaults saved; after this version is stored,
+  // later user choices in Settings are preserved normally.
+  const source =
+    Number(rawSource.designVersion || 0) < DEFAULT_APPEARANCE.designVersion
+      ? {
+          ...rawSource,
+          designVersion: DEFAULT_APPEARANCE.designVersion,
+          theme: DEFAULT_APPEARANCE.theme,
+          scheme: DEFAULT_APPEARANCE.scheme,
+          accent: '',
+          backgroundMode: 'theme',
+          backgroundImage: '',
+          backgroundImageName: '',
+          ambient: false,
+        }
+      : rawSource;
   const image = typeof source.backgroundImage === 'string' ? source.backgroundImage.trim() : '';
   const validImage = image && image.length <= IMAGE_MAX_LENGTH && IMAGE_RE.test(image) ? image : '';
   return {
+    designVersion: DEFAULT_APPEARANCE.designVersion,
     theme: THEME_IDS.includes(source.theme) ? source.theme : DEFAULT_APPEARANCE.theme,
     scheme: SCHEME_IDS.includes(source.scheme) ? source.scheme : DEFAULT_APPEARANCE.scheme,
     accent: HEX_RE.test(shortText(source.accent, 7)) ? shortText(source.accent, 7).toLowerCase() : '',
@@ -314,7 +351,7 @@ export function applyAppearance(appearance) {
     } else if (appearance.backgroundMode === 'image' && appearance.backgroundImage) {
       // The wallpaper itself is a fixed layer rendered by <AppBackground>, so
       // the body only needs a base colour behind it.
-      body.style.backgroundColor = light ? '#eef3fb' : '#060b14';
+      body.style.backgroundColor = light ? '#e9ecef' : '#22282f';
       body.style.backgroundImage = 'none';
     }
   }

@@ -20,7 +20,7 @@ import { resolveScheme } from '../lib/appearance.js';
 import { api } from '../lib/api.js';
 import { formatBytes } from '../lib/format.js';
 import { Avatar } from './Avatar.jsx';
-import { LogoReveal } from './LogoReveal.jsx';
+import { LogoMark } from './Logo.jsx';
 import { Menu as DropMenu } from './Menu.jsx';
 
 export function TopBar({ onOpenSidebar }) {
@@ -85,6 +85,23 @@ export function TopBar({ onOpenSidebar }) {
   const trashTotal = (counts.trashFiles || 0) + (counts.trashFolders || 0);
   const fileCount = storage.fileCount || 0;
   const usedBytes = storage.usedBytes || 0;
+  const pageTitles = {
+    '/': 'Dashboard',
+    '/files': 'All Files',
+    '/recent': 'Recents',
+    '/favorites': 'Favorites',
+    '/starred': 'Favorites',
+    '/photos': 'Photos',
+    '/videos': 'Videos',
+    '/documents': 'Documents',
+    '/audio': 'Audio',
+    '/locker': 'Locker',
+    '/notepad': 'Notepad',
+    '/search': 'Search',
+    '/trash': 'Trash',
+    '/settings': 'Settings',
+  };
+  const pageTitle = location.pathname.startsWith('/folder/') ? 'Folder' : pageTitles[location.pathname] || 'Dashboard';
   const accountName = user?.displayName || user?.username || 'Account';
   const roleLabel = user?.role ? `${user.role.charAt(0).toUpperCase()}${user.role.slice(1)}` : 'Member';
 
@@ -96,14 +113,12 @@ export function TopBar({ onOpenSidebar }) {
 
       <Link to="/" className="topbar__identity" aria-label="Personal Cloud home">
         <span className="topbar__logo-badge">
-          <LogoReveal size={38} title="Personal Cloud" replayEvery={12} />
+          <LogoMark size={38} title="Personal Cloud" />
         </span>
         <span className="topbar__identity-divider" aria-hidden="true" />
         <span className="topbar__identity-copy">
-          <span className="topbar__identity-title">
-            Personal <em>Cloud</em>
-          </span>
-          <span className="topbar__identity-sub">The Logic Forge</span>
+          <span className="topbar__identity-title">{pageTitle}</span>
+          <span className="topbar__identity-sub">Personal Cloud</span>
         </span>
       </Link>
 

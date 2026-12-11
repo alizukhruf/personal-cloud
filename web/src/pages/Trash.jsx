@@ -5,7 +5,7 @@ import { api } from '../lib/api.js';
 import { formatBytes, formatRelative, pluralize } from '../lib/format.js';
 import { useRefresh } from '../context/RefreshContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { FileThumb } from '../components/FileKindIcon.jsx';
+import { FileKindIcon } from '../components/FileKindIcon.jsx';
 import { ConfirmDialog } from '../components/Modal.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
@@ -107,7 +107,10 @@ export function Trash() {
               <FolderClosed size={20} />
             </span>
           ) : (
-            <FileThumb item={item} size={40} />
+            // Trashed files cannot be previewed (the preview route refuses
+            // them), so the row shows the kind tile instead of a thumbnail
+            // that would only ever render as a broken image.
+            <FileKindIcon item={item} size={40} />
           )}
         </span>
         <span className="trash-row__body">

@@ -15,6 +15,8 @@ import './perf.css';
 // Screen-edge handling for the phone shell (camera cutout, gesture bar); it has
 // to come last so its insets win over the theme's fixed offsets.
 import './mobile.css';
+// Finalized silver design for web, desktop and mobile. It must stay last.
+import './silver.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

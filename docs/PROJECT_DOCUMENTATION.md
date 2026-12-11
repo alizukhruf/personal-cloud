@@ -5,7 +5,7 @@
 | Document property | Value |
 | --- | --- |
 | Application | Personal Cloud (package name `personal-cloud`) |
-| Application version | 1.0.1 |
+| Application version | 1.0.2 |
 | Document version | 1.0 |
 | Last updated | 4 December 2026 |
 | Product owner / brand | The Logic Forge |
@@ -535,16 +535,16 @@ npm run dist
 The NSIS installer is written under `release\`, typically:
 
 ```text
-release\Personal-Cloud-Setup-1.0.1-x64.exe
+release\Personal-Cloud-Setup-1.0.2-x64.exe
 ```
 
 `npm run dist:manager` (or `scripts\build-windows.ps1`, which runs both) also
-writes `release\Personal-Cloud-Server-Manager-Setup-1.0.1-x64.exe`. The version in
+writes `release\Personal-Cloud-Server-Manager-Setup-1.0.2-x64.exe`. The version in
 the file name comes from `package.json`; `npm.cmd version <x.y.z> --no-git-tag-version`
 is enough to retag the next build.
 
 `npm run dist:zip` bundles both installers, `INSTALL.txt`, `SHA256SUMS.txt` and
-`README.md` into `release\Personal-Cloud-Desktop-1.0.1-x64.zip`. `npm run verify:bundle`
+`README.md` into `release\Personal-Cloud-Desktop-1.0.2-x64.zip`. `npm run verify:bundle`
 opens the packaged `app.asar` of `release\win-unpacked` and fails when the runtime
 version resolution (`readAppVersion`/`readControllerVersion`), tray guard,
 renderer-crash recovery or Startup-shortcut reconciliation are missing; the build
@@ -579,7 +579,7 @@ Expected shape:
 {
   "status": "ok",
   "app": "Personal Cloud",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "storageWritable": true,
   "time": "2026-11-21T00:00:00.000Z"
 }
@@ -2249,4 +2249,4 @@ Stop the backend before copying the database and keys. Store the backup on encry
 
 **End of document.**
 
-Personal Cloud 1.0.1 · Complete Project Documentation · Prepared for The Logic Forge · 4 December 2026
+Personal Cloud 1.0.2 · Complete Project Documentation · Prepared for The Logic Forge · 4 December 2026

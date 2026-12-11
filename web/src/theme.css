@@ -137,6 +137,17 @@ button {
   background: none;
 }
 
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: 1px;
+}
+
 button:disabled {
   cursor: not-allowed;
 }
@@ -712,6 +723,7 @@ button.chip:disabled {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .app-main {
@@ -719,6 +731,11 @@ button.chip:disabled {
   flex-direction: column;
   min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-scroll {
+  overscroll-behavior: contain;
 }
 
 .app-footer {
@@ -2408,6 +2425,8 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
 }
 
 .auth__brand {
@@ -10613,6 +10632,20 @@ button.chip:hover:not(:disabled),
 
   .auth__points li {
     padding: 10px 12px;
+  }
+}
+
+@media (max-height: 700px) {
+  .auth {
+    align-items: start;
+  }
+
+  .auth__panel {
+    align-items: start;
+  }
+
+  .auth-card {
+    margin-block: 16px;
   }
 }
 

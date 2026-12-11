@@ -40,7 +40,7 @@ from `data\`: it holds the library, blobs, backups and the live metadata databas
 
 ## Install
 
-1. Run `Personal-Cloud-Setup-1.0.1-x64.exe`.
+1. Run `Personal-Cloud-Setup-1.0.2-x64.exe`.
 2. Choose **Only for me** when Windows asks about the install scope. No administrator rights are required.
 3. Optionally change the install folder, then select **Install**.
 4. Leave **Run Personal Cloud** selected and select **Finish**.
@@ -80,7 +80,7 @@ The first launch opens the branded five-step setup wizard:
 ## Server Manager (separate desktop app)
 
 Personal Cloud ships a second, separately installable app for supervision:
-**Personal Cloud Server Manager** (`Personal-Cloud-Server-Manager-Setup-1.0.1-x64.exe`).
+**Personal Cloud Server Manager** (`Personal-Cloud-Server-Manager-Setup-1.0.2-x64.exe`).
 
 - It shows the Server Manager page (start/stop/restart the backend, the Tailnet card and the
   logs) in its own window and signs itself in through the loopback-only local key, so no access
@@ -192,9 +192,9 @@ The script generates the branded icons, runs the backend smoke test, builds the 
 application, and produces both installers:
 
 ```text
-release\Personal-Cloud-Setup-1.0.1-x64.exe
-release\Personal-Cloud-Server-Manager-Setup-1.0.1-x64.exe
-release\Personal-Cloud-Desktop-1.0.1-x64.zip
+release\Personal-Cloud-Setup-1.0.2-x64.exe
+release\Personal-Cloud-Server-Manager-Setup-1.0.2-x64.exe
+release\Personal-Cloud-Desktop-1.0.2-x64.zip
 ```
 
 The ZIP is the file to hand over: it carries both per-user installers plus
@@ -209,4 +209,4 @@ The installers are unsigned unless a code-signing certificate is configured for 
 
 ## Support
 
-The Logic Forge - Personal Cloud 1.0.1
+The Logic Forge - Personal Cloud 1.0.2

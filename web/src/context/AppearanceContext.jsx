@@ -6,6 +6,7 @@ import {
   backgroundLayer,
   normalizeAppearance,
   readCachedAppearance,
+  resolveScheme,
   watchScheme,
   writeCachedAppearance,
 } from '../lib/appearance.js';
@@ -30,6 +31,13 @@ function AppBackground() {
       <span className="app-backdrop__dim" style={{ background: `rgba(var(--backdrop-rgb, 4, 9, 20), ${layer.dim})` }} />
     </div>
   );
+}
+
+function updateThemeColor(scheme) {
+  if (typeof document === 'undefined') return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  meta.setAttribute('content', scheme === 'light' ? '#E9ECEF' : '#22282F');
 }
 
 /**
@@ -63,6 +71,7 @@ export function AppearanceProvider({ children }) {
 
   useLayoutEffect(() => {
     applyAppearance(appearance);
+    updateThemeColor(resolveScheme(appearance.scheme));
   }, [appearance]);
 
   // `system` follows the OS: repaint when the operating system flips scheme.

@@ -25,7 +25,7 @@ function readAppVersion() {
   } catch {
     /* a packaged install has no readable package.json next to the server */
   }
-  return '1.0.1';
+  return '1.0.2';
 }
 
 // Existing standalone installs may still keep their library on the old default

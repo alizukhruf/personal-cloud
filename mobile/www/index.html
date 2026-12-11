@@ -49,6 +49,8 @@
       body {
         margin: 0;
         min-height: 100vh;
+        min-height: 100dvh;
+        overflow-y: auto;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -429,7 +431,11 @@
        */
       function open(address, replace) {
         showError('');
-        window.localStorage.setItem(STORAGE_KEY, address);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, address);
+        } catch (storageError) {
+          // Navigation must still work if private storage is unavailable.
+        }
         try {
           window.localStorage.setItem(LAST_NAV_KEY, JSON.stringify({ address: address, at: Date.now() }));
         } catch (storageError) {

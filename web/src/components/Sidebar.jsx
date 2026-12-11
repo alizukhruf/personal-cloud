@@ -5,14 +5,12 @@ import {
   ChevronRight,
   Clock3,
   FileText,
-  FolderClosed,
   Image as ImageIcon,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
   Music,
   Settings,
-  ShieldCheck,
   Star,
   Trash2,
   Video,
@@ -24,32 +22,33 @@ import { Avatar } from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useRefresh } from '../context/RefreshContext.jsx';
 import { StorageBar } from './StorageBar.jsx';
+import { FolderIcon } from './FolderIcon.jsx';
 
 const NAV_GROUPS = [
   {
-    label: 'Workspace',
+    label: 'Favourites',
     items: [
-      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, tone: 'blue' },
-      { to: '/files', label: 'All Files', icon: FolderClosed, tone: 'violet' },
-      { to: '/recent', label: 'Recent Files', icon: Clock3, tone: 'teal' },
-      { to: '/favorites', label: 'Favorites', icon: Star, tone: 'amber' },
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true, tone: 'silver' },
+      { to: '/recent', label: 'Recents', icon: Clock3, tone: 'silver' },
+      { to: '/favorites', label: 'Favorites', icon: Star, tone: 'silver' },
+      { to: '/files', label: 'All Files', icon: FolderIcon, tone: 'silver' },
     ],
   },
   {
     label: 'Library',
     items: [
-      { to: '/photos', label: 'Photos', icon: ImageIcon, tone: 'sky' },
-      { to: '/videos', label: 'Videos', icon: Video, tone: 'rose' },
-      { to: '/documents', label: 'Documents', icon: FileText, tone: 'emerald' },
-      { to: '/audio', label: 'Audio', icon: Music, tone: 'fuchsia' },
+      { to: '/photos', label: 'Photos', icon: ImageIcon, tone: 'silver' },
+      { to: '/videos', label: 'Videos', icon: Video, tone: 'silver' },
+      { to: '/documents', label: 'Documents', icon: FileText, tone: 'silver' },
+      { to: '/audio', label: 'Audio', icon: Music, tone: 'silver' },
     ],
   },
   {
-    label: 'System',
+    label: 'Locations',
     items: [
-      { to: '/locker', label: 'Locker', icon: LockKeyhole, tone: 'amber' },
-      { to: '/trash', label: 'Trash', icon: Trash2, tone: 'coral', badgeKey: 'trash' },
-      { to: '/settings', label: 'Settings', icon: Settings, tone: 'slate' },
+      { to: '/locker', label: 'Locker', icon: LockKeyhole, tone: 'silver' },
+      { to: '/settings', label: 'Settings', icon: Settings, tone: 'silver' },
+      { to: '/trash', label: 'Trash', icon: Trash2, tone: 'silver', badgeKey: 'trash' },
     ],
   },
 ];
@@ -107,12 +106,6 @@ export function Sidebar({ open, collapsed = false, onToggleCollapsed, onClose })
           </button>
         </div>
 
-        <div className="sidebar__status">
-          <ShieldCheck size={13} />
-          <span>Private cloud</span>
-          <span className="status-dot" aria-hidden="true" />
-        </div>
-
         <nav className="sidebar__nav" aria-label="Primary">
           {NAV_GROUPS.map((group) => (
             <div className="sidebar__group" key={group.label}>
@@ -127,7 +120,7 @@ export function Sidebar({ open, collapsed = false, onToggleCollapsed, onClose })
                   title={label}
                 >
                   <span className={`nav-link__icon nav-link__icon--${tone || 'blue'}`} aria-hidden="true">
-                    <Icon size={16} strokeWidth={2} />
+                    <Icon size={18} strokeWidth={2} />
                   </span>
                   <span className="nav-link__label">{label}</span>
                   {badgeKey === 'trash' && trashCount > 0 && <span className="nav-link__badge">{trashCount}</span>}

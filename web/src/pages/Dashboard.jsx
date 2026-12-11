@@ -6,7 +6,6 @@ import {
   Clock3,
   FileText,
   Filter,
-  FolderClosed,
   FolderPlus,
   Image as ImageIcon,
   Info,
@@ -31,23 +30,23 @@ import { Typewriter } from '../components/Typewriter.jsx';
 import { PromptDialog } from '../components/Modal.jsx';
 import { Menu } from '../components/Menu.jsx';
 import { PreviewModal } from '../components/PreviewModal.jsx';
-import { LogoReveal } from '../components/LogoReveal.jsx';
+import { FolderIcon } from '../components/FolderIcon.jsx';
 
 /**
  * How the auto-created library folders are drawn on the dashboard. Custom
  * folders fall back to a neutral folder tile.
  */
 const FOLDER_LOOKS = {
-  photos: { icon: ImageIcon, tone: 'photo', unit: 'photo' },
-  videos: { icon: Video, tone: 'video', unit: 'video' },
-  documents: { icon: FileText, tone: 'document', unit: 'file' },
-  audio: { icon: Music, tone: 'audio', unit: 'track' },
+  photos: { icon: ImageIcon, tone: 'silver', unit: 'photo' },
+  videos: { icon: Video, tone: 'silver', unit: 'video' },
+  documents: { icon: FileText, tone: 'silver', unit: 'file' },
+  audio: { icon: Music, tone: 'silver', unit: 'track' },
 };
-const LIBRARY_FOLDER_FALLBACK = { icon: FolderClosed, tone: 'folder', unit: 'item' };
+const LIBRARY_FOLDER_FALLBACK = { icon: FolderIcon, tone: 'folder', unit: 'item' };
 
 const LIBRARY_FILTERS = [
   { value: 'size', label: 'Largest first', icon: TrendingUp },
-  { value: 'count', label: 'Most files', icon: FolderClosed },
+  { value: 'count', label: 'Most files', icon: FolderIcon },
   { value: 'name', label: 'Name A–Z', icon: Filter },
 ];
 
@@ -126,7 +125,7 @@ export function Dashboard() {
       folderRows.push({
         key: 'my-files',
         label: 'My Files',
-        icon: FolderClosed,
+        icon: FolderIcon,
         tone: 'folder',
         unit: 'file',
         to: '/files',
@@ -228,8 +227,8 @@ export function Dashboard() {
         <section className="dash-hero">
           <div className="dash-hero__copy">
             <p className="dash-hero__eyebrow">
-              <span>Your personal cloud</span>
-              <i aria-hidden="true" />
+              <span className="dash-hero__online-dot" aria-hidden="true" />
+              <span>Private cloud online</span>
             </p>
             <h1 className="dash-hero__title" aria-label={`Welcome Back, ${userName}`}>
               <span className="dash-hero__title-line">
@@ -239,17 +238,28 @@ export function Dashboard() {
                 <Typewriter text={userName} cycle={typingCycle} speed={145} startDelay={900} />
               </span>
             </h1>
-            <p className="dash-hero__text">
-              Access your files, manage your workspace, and keep everything organized in one secure place.
-            </p>
-            <span className="dash-hero__hint">
+            <p className="dash-hero__text">Your files, photos and workspace are organized in one secure place.</p>
+            <div className="dash-hero__chips" aria-label="Library summary">
+              <span>
+                <AnimatedBytes value={storage.usedBytes || library.totalBytes} duration={900} /> stored
+              </span>
+              <span>
+                <AnimatedPlural count={photoCount} singular="photo" duration={900} />
+              </span>
+              <span>
+                <AnimatedPlural count={library.rows.length} singular="folder" duration={900} />
+              </span>
+            </div>
+            <span className="dash-hero__hint dash-hero__hint--sr">
               <Sparkles size={13} /> {subtitle}
             </span>
           </div>
           <div className="dash-hero__visual">
-            <span className="dash-hero__orbit" aria-hidden="true" />
-            <span className="dash-hero__cloud" aria-hidden="true">
-              <LogoReveal size={132} replayEvery={10} />
+            <span className="dash-hero__folder" aria-hidden="true">
+              <FolderIcon size={132} />
+            </span>
+            <span className="dash-hero__cloud-badge" aria-hidden="true">
+              <UploadCloud size={22} />
             </span>
             <Link
               className="dash-float dash-float--image"
@@ -289,7 +299,7 @@ export function Dashboard() {
               title="Browse My Files"
               aria-label="Browse My Files"
             >
-              <FolderClosed size={19} />
+              <FolderIcon size={22} />
             </Link>
           </div>
         </section>
@@ -298,7 +308,7 @@ export function Dashboard() {
           <div className="panel__head">
             <div className="dash-card__heading">
               <span className="panel__icon panel__icon--library">
-                <FolderClosed size={19} />
+                <FolderIcon size={24} />
               </span>
               <div className="dash-card__heading-copy">
                 <h2 className="panel__title">My Library</h2>
@@ -467,36 +477,36 @@ export function Dashboard() {
                 key: 'upload',
                 label: 'Upload',
                 icon: UploadCloud,
-                tone: 'blue',
+                tone: 'silver',
                 onClick: () => openUpload(),
               },
               {
                 key: 'folder',
                 label: 'New folder',
-                icon: FolderPlus,
-                tone: 'violet',
+                icon: FolderIcon,
+                tone: 'silver',
                 onClick: () => setCreatingFolder(true),
               },
               {
                 key: 'locker',
                 label: 'Locker',
                 icon: LockKeyhole,
-                tone: 'amber',
+                tone: 'silver',
                 onClick: openLocker,
                 iconClass: lockerAnimating ? 'is-unlocking' : '',
               },
-              { key: 'notepad', label: 'Notepad', icon: NotebookPen, tone: 'cyan', to: '/notepad' },
+              { key: 'notepad', label: 'Notepad', icon: NotebookPen, tone: 'silver', to: '/notepad' },
               {
                 key: 'update',
                 label: syncing ? 'Updating' : 'Update DB',
                 icon: RefreshCw,
-                tone: 'violet',
+                tone: 'silver',
                 onClick: syncLibrary,
                 disabled: syncing,
                 iconClass: syncing ? 'is-spinning' : '',
                 title: `Import files dropped into ${importFolder}`,
               },
-              { key: 'recent', label: 'Recent', icon: Clock3, tone: 'teal', to: '/recent' },
+              { key: 'recent', label: 'Recent', icon: Clock3, tone: 'silver', to: '/recent' },
             ].map((action) => {
               const Icon = action.icon;
               const content = (

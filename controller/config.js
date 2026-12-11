@@ -49,7 +49,7 @@ function readControllerVersion() {
       /* keep looking: a packaged install hides package.json in app.asar */
     }
   }
-  return '1.0.1';
+  return '1.0.2';
 }
 
 export const CONTROLLER_VERSION = readControllerVersion();

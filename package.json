@@ -1,7 +1,7 @@
 {
   "name": "personal-cloud",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Personal Cloud - a private, self-hosted cloud storage application.",
   "author": {
     "name": "The Logic Forge"
